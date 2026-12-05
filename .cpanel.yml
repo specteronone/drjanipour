@@ -1,0 +1,20 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/dreamci2
+    - export PUBLICPATH=/home/dreamci2/public_html
+    - /bin/cp -rf backend/app/* $DEPLOYPATH/app/
+    - /bin/cp -rf backend/config/* $DEPLOYPATH/config/
+    - /bin/cp -rf backend/database/* $DEPLOYPATH/database/
+    - /bin/cp -rf backend/resources/* $DEPLOYPATH/resources/
+    - /bin/cp -rf backend/routes/* $DEPLOYPATH/routes/
+    - /bin/cp -f backend/composer.json $DEPLOYPATH/composer.json
+    - /bin/cp -f backend/public/.htaccess $PUBLICPATH/.htaccess
+    - /bin/cp -f backend/public/index.php $PUBLICPATH/index.php
+    - /bin/cp -f backend/public/app.html $PUBLICPATH/app.html
+    - /bin/rm -rf $PUBLICPATH/assets
+    - /bin/cp -rf backend/public/assets $PUBLICPATH/assets
+    - /bin/rm -f $DEPLOYPATH/bootstrap/cache/routes-v7.php $DEPLOYPATH/bootstrap/cache/config.php
+    - /usr/local/bin/php $DEPLOYPATH/artisan migrate --force || true
+    - /usr/local/bin/php $DEPLOYPATH/artisan config:cache || true
+    - /usr/local/bin/php $DEPLOYPATH/artisan route:cache || true

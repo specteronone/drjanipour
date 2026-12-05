@@ -1,0 +1,14 @@
+node_modules/
+frontend/node_modules/
+backend/vendor/
+backend/.env
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/app/installed.lock
+backend/public/storage
+drjanipour-host-ready.zip
+_release_staging/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,958 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  ArrowRight,
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Moon,
+  Pencil,
+  Search,
+  Sun,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  CLINIC_STATUS_META,
+  READINESS_META,
+  STAGES_META,
+  normalizeClinicStatus,
+  type ClinicStatus,
+  type JourneyStage,
+  type Patient,
+  type ReadinessStatus,
+} from '../types/clinic';
+import {
+  JALALI_WEEKDAYS,
+  PERSIAN_MONTHS,
+  getJalaliDaysInMonth,
+  getJalaliParts,
+  gregorianToJalaliNumeric,
+  jalaliToGregorianIso,
+  toEnglishDigits,
+  toPersianDigits,
+} from '../lib/jalali';
+
+export {
+  toPersianDigits,
+  toEnglishDigits,
+  formatPersianDate,
+  formatFullPersianDay,
+  gregorianToJalaliNumeric,
+  jalaliToGregorianIso,
+  addDaysIso,
+  getJalaliParts,
+  getJalaliDaysInMonth,
+  daysUntil,
+  PERSIAN_MONTHS,
+  JALALI_WEEKDAYS,
+} from '../lib/jalali';
+
+export function ShamsiDateInput({
+  value,
+  onChange,
+  placeholder = '۱۴۰۵/۰۹/۱۵',
+  className = '',
+}: {
+  value: string;
+  onChange: (isoDate: string) => void;
+  placeholder?: string;
+  className?: string;
+}) {
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const [text, setText] = useState(() => toPersianDigits(gregorianToJalaliNumeric(value)));
+  const [open, setOpen] = useState(false);
+  const initial = getJalaliParts(value || todayIso);
+  const [viewYear, setViewYear] = useState(initial.jy);
+  const [viewMonth, setViewMonth] = useState(initial.jm);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<{ top?: number; bottom?: number; left: number }>({
+    top: 0,
+    left: 0,
+  });
+
+  useEffect(() => {
+    setText(toPersianDigits(gregorianToJalaliNumeric(value)));
+    if (value) {
+      const parts = getJalaliParts(value);
+      setViewYear(parts.jy);
+      setViewMonth(parts.jm);
+    }
+  }, [value]);
+
+  const updatePosition = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const popoverWidth = 288;
+    const estimatedHeight = 330;
+    const margin = 8;
+
+    let left = rect.right - popoverWidth;
+    if (left < margin) left = margin;
+    if (left + popoverWidth > window.innerWidth - margin) {
+      left = Math.max(margin, window.innerWidth - popoverWidth - margin);
+    }
+
+    const spaceBelow = window.innerHeight - rect.bottom;
+    if (spaceBelow < estimatedHeight && rect.top > spaceBelow) {
+      setCoords({ bottom: window.innerHeight - rect.top + 6, left });
+    } else {
+      setCoords({ top: rect.bottom + 6, left });
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [open]);
+
+  const handleBlur = () => {
+    if (!text.trim()) {
+      onChange('');
+      return;
+    }
+    const iso = jalaliToGregorianIso(text);
+    if (iso) {
+      onChange(iso);
+      setText(toPersianDigits(gregorianToJalaliNumeric(iso)));
+    } else {
+      setText(toPersianDigits(gregorianToJalaliNumeric(value)));
+    }
+  };
+
+  const shiftMonth = (delta: number) => {
+    let nextM = viewMonth + delta;
+    let nextY = viewYear;
+    if (nextM > 12) {
+      nextM = 1;
+      nextY += 1;
+    } else if (nextM < 1) {
+      nextM = 12;
+      nextY -= 1;
+    }
+    setViewYear(nextY);
+    setViewMonth(nextM);
+  };
+
+  const daysInMonth = getJalaliDaysInMonth(viewYear, viewMonth);
+  const firstIso = jalaliToGregorianIso(`${viewYear}/${viewMonth}/01`) ?? todayIso;
+  const leadingEmpty = (new Date(`${firstIso}T12:00:00`).getDay() + 1) % 7;
+
+  const yearOptions: number[] = [];
+  for (let y = 1320; y <= 1420; y++) yearOptions.push(y);
+
+  const selectDay = (day: number) => {
+    const iso = jalaliToGregorianIso(`${viewYear}/${viewMonth}/${day}`);
+    if (!iso) return;
+    onChange(iso);
+    setText(toPersianDigits(gregorianToJalaliNumeric(iso)));
+    setOpen(false);
+  };
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <Calendar
+        onClick={() => setOpen((prev) => !prev)}
+        className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#98989d] hover:text-[#0a84ff] cursor-pointer"
+      />
+      <input
+        type="text"
+        dir="ltr"
+        value={text}
+        placeholder={placeholder}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={handleBlur}
+        className="ios-input pl-9 text-right font-medium cursor-pointer"
+      />
+
+      {open &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            style={{
+              position: 'fixed',
+              top: coords.top,
+              bottom: coords.bottom,
+              left: coords.left,
+            }}
+            className="z-[9999] w-72 ios26-liquid-glass rounded-3xl p-4 space-y-3 lg-popover-enter"
+          >
+            <div className="flex items-center justify-between gap-1.5">
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] hover:bg-white/15 text-[#f5f5f7] cursor-pointer"
+                title="ماه قبل"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+
+              <div className="flex items-center gap-1.5 flex-1 justify-center">
+                <LuxurySelect
+                  size="sm"
+                  value={viewMonth}
+                  onChange={(m) => setViewMonth(Number(m))}
+                  options={PERSIAN_MONTHS.map((m, idx) => ({ value: idx + 1, label: m }))}
+                  className="min-w-[88px]"
+                />
+
+                <LuxurySelect
+                  size="sm"
+                  value={viewYear}
+                  onChange={(y) => setViewYear(Number(y))}
+                  options={yearOptions.map((y) => ({ value: y, label: toPersianDigits(y) }))}
+                  className="min-w-[74px]"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] hover:bg-white/15 text-[#f5f5f7] cursor-pointer"
+                title="ماه بعد"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-[#98989d]">
+              {JALALI_WEEKDAYS.map((w) => (
+                <div key={w} className="py-1">
+                  {w}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1">
+              {Array.from({ length: leadingEmpty }).map((_, i) => (
+                <div key={`e-${i}`} className="h-7" />
+              ))}
+              {Array.from({ length: daysInMonth }).map((_, idx) => {
+                const day = idx + 1;
+                const iso = jalaliToGregorianIso(`${viewYear}/${viewMonth}/${day}`) ?? '';
+                const isSelected = !!value && iso === value;
+                const isToday = iso === todayIso;
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => selectDay(day)}
+                    className={`h-7 w-full rounded-full text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${
+                      isSelected
+                        ? 'lux-active-pill font-bold'
+                        : isToday
+                        ? 'bg-[#0a84ff]/20 text-[#64b5ff] border border-[#0a84ff]/45'
+                        : 'text-[#f5f5f7] hover:bg-white/10'
+                    }`}
+                  >
+                    {toPersianDigits(day)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(todayIso);
+                  setText(toPersianDigits(gregorianToJalaliNumeric(todayIso)));
+                  setOpen(false);
+                }}
+                className="font-bold text-[#0a84ff] hover:underline cursor-pointer"
+              >
+                انتخاب امروز
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange('');
+                  setText('');
+                  setOpen(false);
+                }}
+                className="text-[#98989d] hover:text-[#f5f5f7] cursor-pointer"
+              >
+                پاک کردن
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
+
+export function GlassCard({
+  children,
+  className = '',
+  variant = 'default',
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: 'default' | 'obsidian' | 'gold';
+}) {
+  const cls =
+    variant === 'obsidian'
+      ? 'lux-obsidian-panel rounded-[28px]'
+      : variant === 'gold'
+      ? 'lux-gold-panel rounded-[28px]'
+      : 'lux-card rounded-[26px]';
+  return <div className={`${cls} ${className}`}>{children}</div>;
+}
+
+export function ThemeDropletToggle({
+  theme,
+  onChange,
+}: {
+  theme: 'dark' | 'light';
+  onChange: (next: 'dark' | 'light') => void;
+}) {
+  const isDark = theme === 'dark';
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isDark}
+      aria-label={isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تیره'}
+      onClick={() => onChange(isDark ? 'light' : 'dark')}
+      className="relative inline-flex items-center justify-between w-[112px] h-[34px] px-3 rounded-full lg-toggle-track !w-[112px] !h-[34px] cursor-pointer select-none"
+      data-checked={isDark ? 'true' : 'false'}
+    >
+      <span
+        className={`z-10 text-[11px] font-bold transition-opacity duration-200 ${
+          isDark ? 'opacity-95 text-[#d1d1d6]' : 'opacity-0'
+        }`}
+      >
+        تیره
+      </span>
+      <span
+        className={`z-10 text-[11px] font-bold transition-opacity duration-200 ${
+          !isDark ? 'opacity-95 text-[#1c1c1e]' : 'opacity-0'
+        }`}
+      >
+        روشن
+      </span>
+
+      <span
+        style={{ right: isDark ? '74px' : '-2px' }}
+        className="lg-toggle-knob !w-[40px] !h-[40px] !-top-[3px] transition-all duration-300"
+      >
+        {isDark ? (
+          <Moon className="h-4 w-4 text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.65)]" />
+        ) : (
+          <Sun className="h-4 w-4 text-[#1c1c1e] drop-shadow-[0_0_6px_rgba(255,255,255,0.9)]" />
+        )}
+      </span>
+    </button>
+  );
+}
+
+export function IosSwitch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="inline-flex items-center gap-3 cursor-pointer select-none group"
+    >
+      <span className="lg-toggle-track" data-checked={checked ? 'true' : 'false'}>
+        <span className="lg-toggle-knob group-active:scale-95" />
+      </span>
+      {label && <span className="text-xs font-medium text-[#f5f5f7]">{label}</span>}
+    </button>
+  );
+}
+
+export function YesNoToggle({
+  value,
+  onChange,
+  positiveTone = 'neutral',
+}: {
+  value: boolean | null;
+  onChange: (val: boolean) => void;
+  positiveTone?: 'neutral' | 'alert';
+}) {
+  const yesCls =
+    value === true
+      ? 'lg-segmented-pill-active font-bold'
+      : 'text-[#98989d] hover:text-[#f5f5f7]';
+
+  const noCls =
+    value === false
+      ? 'lg-segmented-pill-active font-bold'
+      : 'text-[#98989d] hover:text-[#f5f5f7]';
+
+  return (
+    <div className="lg-segmented-toggle inline-flex shrink-0 gap-0.5">
+      <button
+        type="button"
+        onClick={() => onChange(true)}
+        className={`inline-flex items-center justify-center gap-1.5 min-h-[30px] px-4 py-1 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer text-center ${yesCls}`}
+      >
+        {value === true && positiveTone === 'alert' && (
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400/90 shrink-0" />
+        )}
+        <span>بله</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange(false)}
+        className={`min-h-[30px] px-4 py-1 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer text-center ${noCls}`}
+      >
+        خیر
+      </button>
+    </div>
+  );
+}
+
+export function StageBadge({ stage }: { stage: JourneyStage }) {
+  const meta = STAGES_META.find((s) => s.key === stage);
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] border border-white/15 px-2.5 py-0.5 text-[11px] font-medium text-[#e5e5ea]">
+      {meta?.label ?? stage}
+    </span>
+  );
+}
+
+export function ClinicStatusBadge({ status }: { status?: ClinicStatus | string | null }) {
+  const meta = CLINIC_STATUS_META[normalizeClinicStatus(status)];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.bg} ${meta.text}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      {meta.label}
+    </span>
+  );
+}
+
+export function ReadinessBadge({ status }: { status: ReadinessStatus }) {
+  const meta = READINESS_META[status] ?? READINESS_META.pending;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.bg} ${meta.text}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      {meta.label}
+    </span>
+  );
+}
+
+/** Circular luxury back button rendering only a directional arrow icon. */
+export function BackArrowButton({
+  onClick,
+  className = '',
+}: {
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title="بازگشت"
+      aria-label="بازگشت"
+      className={`lux-liquid-glass inline-flex h-[38px] w-[38px] items-center justify-center rounded-full text-[#f5f5f7] hover:bg-white/20 transition-all cursor-pointer shrink-0 ${className}`}
+    >
+      <ArrowRight className="h-4 w-4 text-[#f5f5f7]" />
+    </button>
+  );
+}
+
+/** Icon-only Edit and Delete action pair centered in a single table column. */
+export function TableRowActions({
+  onEdit,
+  onDelete,
+  editLabel = 'ویرایش',
+  deleteLabel = 'حذف',
+}: {
+  onEdit: () => void;
+  onDelete: () => void;
+  editLabel?: string;
+  deleteLabel?: string;
+}) {
+  return (
+    <div
+      className="inline-flex items-center justify-center gap-1.5"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        onClick={onEdit}
+        title={editLabel}
+        aria-label={editLabel}
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-sky-500/30 bg-sky-500/12 hover:bg-sky-500/22 text-sky-500 cursor-pointer transition-all"
+      >
+        <Pencil className="h-3 w-3" />
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        title={deleteLabel}
+        aria-label={deleteLabel}
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/12 hover:bg-rose-500/22 text-rose-500 cursor-pointer transition-all"
+      >
+        <Trash2 className="h-3 w-3" />
+      </button>
+    </div>
+  );
+}
+
+/** Confirmation modal used before destructive or schedule-clearing actions. */
+export function DeleteConfirmModal({
+  title,
+  description,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  title: string;
+  description: string;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4 lg-modal-backdrop"
+      onClick={onCancel}
+    >
+      <div
+        className="w-full max-w-md ios26-liquid-glass rounded-[28px] overflow-hidden lg-modal-panel"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-bold text-[#f5f5f7]">
+            <Trash2 className="h-4 w-4 text-[#ff6961]" />
+            <span>{title}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="بستن"
+            className="rounded-full p-1 text-[#98989d] hover:bg-white/10 hover:text-[#f5f5f7] cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-5">
+          <p className="text-xs sm:text-[13px] leading-6 text-[#d1d1d6]">{description}</p>
+          <div className="flex flex-col sm:flex-row justify-end gap-2 pt-2 border-t border-white/10">
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={busy}
+              className="clinic-btn-secondary !min-h-[38px] !px-4"
+            >
+              انصراف
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={busy}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#ff453a]/20 hover:bg-[#ff453a]/30 border border-[#ff453a]/40 px-4 py-2 text-xs font-bold text-[#ff6961] cursor-pointer transition-all disabled:opacity-60"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>{busy ? 'در حال حذف...' : 'تایید و حذف'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface LuxurySelectOption<T extends string | number = string> {
+  value: T;
+  label: string;
+  hint?: string;
+}
+
+/** Custom luxury portal-based dropdown replacing native OS select controls. */
+export function LuxurySelect<T extends string | number>({
+  value,
+  onChange,
+  options,
+  placeholder = 'انتخاب کنید...',
+  size = 'md',
+  className = '',
+  disabled = false,
+  ariaLabel,
+}: {
+  value: T;
+  onChange: (value: T) => void;
+  options: LuxurySelectOption<T>[];
+  placeholder?: string;
+  size?: 'md' | 'sm';
+  className?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+  }>({ top: 0, left: 0, width: 180 });
+
+  const selectedOption = options.find((opt) => opt.value === value);
+
+  const updatePos = () => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.max(rect.width, size === 'sm' ? 116 : 180);
+    const margin = 8;
+    const left = Math.max(margin, Math.min(rect.right - width, window.innerWidth - width - margin));
+    const spaceBelow = window.innerHeight - rect.bottom;
+    if (spaceBelow < 240 && rect.top > spaceBelow) {
+      setCoords({ bottom: window.innerHeight - rect.top + 6, left, width });
+    } else {
+      setCoords({ top: rect.bottom + 6, left, width });
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePos();
+    const onScroll = (e: Event) => {
+      if (menuRef.current && e.target instanceof Node && menuRef.current.contains(e.target)) {
+        return;
+      }
+      updatePos();
+    };
+    window.addEventListener('resize', updatePos);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      window.removeEventListener('resize', updatePos);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        triggerRef.current &&
+        !triggerRef.current.contains(target) &&
+        (!menuRef.current || !menuRef.current.contains(target))
+      ) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const triggerClasses =
+    size === 'sm'
+      ? 'inline-flex items-center justify-between gap-1.5 rounded-xl border border-white/15 bg-white/[0.08] px-2.5 py-1.5 text-xs font-bold text-[#f5f5f7] hover:bg-white/15 cursor-pointer transition-colors'
+      : 'ios-input flex items-center justify-between gap-2 cursor-pointer';
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((prev) => !prev);
+        }}
+        className={`${triggerClasses} ${disabled ? 'opacity-60 cursor-not-allowed' : ''} ${className}`}
+      >
+        <span className={`truncate ${selectedOption ? 'text-[#f5f5f7]' : 'text-[#8e8e93]'}`}>
+          {selectedOption ? selectedOption.label : placeholder}
+        </span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-[#98989d] transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              top: coords.top,
+              bottom: coords.bottom,
+              left: coords.left,
+              width: coords.width,
+              zIndex: 10000,
+            }}
+            className="lg-dropdown-menu p-1.5 max-h-64 overflow-y-auto space-y-0.5"
+          >
+            {options.map((opt) => {
+              const selected = opt.value === value;
+              return (
+                <button
+                  key={String(opt.value)}
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`lg-dropdown-item rounded-xl ${
+                    selected ? 'lg-dropdown-item-active' : ''
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#0a84ff]" />}
+                </button>
+              );
+            })}
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}
+
+/** Searchable luxury patient picker supporting search by national code, name, or phone. */
+export function PatientSearchSelect({
+  patients,
+  value,
+  onChange,
+  placeholder = 'انتخاب بیمار (جستجو با کد ملی یا نام)...',
+}: {
+  patients: Patient[];
+  value: string;
+  onChange: (patientId: string) => void;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [coords, setCoords] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+  }>({ top: 0, left: 0, width: 320 });
+
+  const selectedPatient = patients.find((p) => String(p.id) === String(value));
+
+  const filteredPatients = useMemo(() => {
+    const q = toEnglishDigits(query).trim().toLowerCase();
+    if (!q) return patients;
+    return patients.filter((p) => {
+      const fullName = `${p.first_name} ${p.last_name}`.toLowerCase();
+      const nat = toEnglishDigits(p.national_code ?? '').toLowerCase();
+      const phone = toEnglishDigits(p.phone ?? '').toLowerCase();
+      return fullName.includes(q) || nat.includes(q) || phone.includes(q);
+    });
+  }, [patients, query]);
+
+  const updatePos = () => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const width = Math.max(rect.width, 300);
+    const margin = 8;
+    const left = Math.max(margin, Math.min(rect.right - width, window.innerWidth - width - margin));
+    const spaceBelow = window.innerHeight - rect.bottom;
+    if (spaceBelow < 290 && rect.top > spaceBelow) {
+      setCoords({ bottom: window.innerHeight - rect.top + 6, left, width });
+    } else {
+      setCoords({ top: rect.bottom + 6, left, width });
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePos();
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 20);
+    const onScroll = (e: Event) => {
+      if (popoverRef.current && e.target instanceof Node && popoverRef.current.contains(e.target)) {
+        return;
+      }
+      updatePos();
+    };
+    window.addEventListener('resize', updatePos);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updatePos);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        triggerRef.current &&
+        !triggerRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="ios-input flex items-center justify-between gap-2 cursor-pointer"
+      >
+        {selectedPatient ? (
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-bold text-[#f5f5f7] truncate">
+              {selectedPatient.first_name} {selectedPatient.last_name}
+            </span>
+            {selectedPatient.national_code && (
+              <span className="rounded-full bg-[#0a84ff]/20 border border-[#0a84ff]/40 px-2 py-0.5 text-[10px] font-bold text-[#64b5ff] shrink-0 tabular-nums">
+                کد ملی: {toPersianDigits(selectedPatient.national_code)}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="text-[#8e8e93] truncate">{placeholder}</span>
+        )}
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-[#98989d] transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              top: coords.top,
+              bottom: coords.bottom,
+              left: coords.left,
+              width: coords.width,
+              zIndex: 10000,
+            }}
+            className="lg-dropdown-menu p-2 space-y-2"
+          >
+            <div className="relative">
+              <Search className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#98989d]" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                className="ios-input !min-h-[38px] !py-1.5 pr-8 pl-3 text-xs"
+                placeholder="جستجو با کد ملی، نام یا شماره تماس..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="max-h-56 overflow-y-auto divide-y divide-white/[0.08]">
+              {filteredPatients.length === 0 ? (
+                <p className="py-5 text-center text-xs text-[#98989d]">
+                  بیماری با این مشخصات یافت نشد.
+                </p>
+              ) : (
+                filteredPatients.map((p) => {
+                  const selected = String(p.id) === String(value);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        onChange(String(p.id));
+                        setQuery('');
+                        setOpen(false);
+                      }}
+                      className={`lg-dropdown-item rounded-xl ${
+                        selected ? 'lg-dropdown-item-active' : ''
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold truncate">
+                          {p.first_name} {p.last_name}
+                        </p>
+                        <p className="text-[10px] mt-0.5 tabular-nums truncate text-[#98989d]">
+                          کد ملی: {p.national_code ? toPersianDigits(p.national_code) : 'ثبت نشده'} ·{' '}
+                          {toPersianDigits(p.phone)}
+                        </p>
+                      </div>
+                      {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#0a84ff]" />}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}
