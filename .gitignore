@@ -10,5 +10,6 @@ backend/storage/app/installed.lock
 backend/public/storage
 drjanipour-host-ready.zip
 _release_staging/
+backups/
 .DS_Store
 Thumbs.db

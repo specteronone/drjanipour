@@ -45,6 +45,9 @@ $viewsDir = Join-Path $stagingDir 'resources\views'
 Copy-Item -Path (Join-Path $distDir 'index.html') -Destination (Join-Path $pubDir 'app.html') -Force
 Copy-Item -Path (Join-Path $distDir 'index.html') -Destination (Join-Path $viewsDir 'spa.html') -Force
 Copy-Item -Path (Join-Path $distDir 'assets') -Destination (Join-Path $pubDir 'assets') -Recurse -Force
+Copy-Item -Path (Join-Path $distDir 'manifest.webmanifest') -Destination (Join-Path $pubDir 'manifest.webmanifest') -Force
+Copy-Item -Path (Join-Path $distDir 'sw.js') -Destination (Join-Path $pubDir 'sw.js') -Force
+Copy-Item -Path (Join-Path $distDir 'icons') -Destination (Join-Path $pubDir 'icons') -Recurse -Force
 
 Write-Host '4. Creating Linux-compatible drjanipour-host-ready.zip (POSIX forward slashes)...'
 Push-Location $stagingDir

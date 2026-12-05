@@ -12,6 +12,10 @@ deployment:
     - /bin/cp -f backend/public/.htaccess $PUBLICPATH/.htaccess
     - /bin/cp -f backend/public/index.php $PUBLICPATH/index.php
     - /bin/cp -f backend/public/app.html $PUBLICPATH/app.html
+    - /bin/cp -f backend/public/manifest.webmanifest $PUBLICPATH/manifest.webmanifest
+    - /bin/cp -f backend/public/sw.js $PUBLICPATH/sw.js
+    - /bin/rm -rf $PUBLICPATH/icons
+    - /bin/cp -rf backend/public/icons $PUBLICPATH/icons
     - /bin/rm -rf $PUBLICPATH/assets
     - /bin/cp -rf backend/public/assets $PUBLICPATH/assets
     - /bin/rm -f $DEPLOYPATH/bootstrap/cache/routes-v7.php $DEPLOYPATH/bootstrap/cache/config.php
