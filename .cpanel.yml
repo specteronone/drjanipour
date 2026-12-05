@@ -2,7 +2,7 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/dreamci2
-    - export PUBLICPATH=/home/dreamci2/panel.drjanipour.ir
+    - export PUBLICPATH=/home/dreamci2/my.drjanipour.ir
     - /bin/mkdir -p $PUBLICPATH
     - /bin/cp -rf backend/app/* $DEPLOYPATH/app/
     - /bin/cp -rf backend/config/* $DEPLOYPATH/config/
