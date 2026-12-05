@@ -2,7 +2,8 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/dreamci2
-    - export PUBLICPATH=/home/dreamci2/public_html
+    - export PUBLICPATH=/home/dreamci2/panel.drjanipour.ir
+    - /bin/mkdir -p $PUBLICPATH
     - /bin/cp -rf backend/app/* $DEPLOYPATH/app/
     - /bin/cp -rf backend/config/* $DEPLOYPATH/config/
     - /bin/cp -rf backend/database/* $DEPLOYPATH/database/
@@ -18,6 +19,7 @@ deployment:
     - /bin/cp -rf backend/public/icons $PUBLICPATH/icons
     - /bin/rm -rf $PUBLICPATH/assets
     - /bin/cp -rf backend/public/assets $PUBLICPATH/assets
+    - /bin/ln -sfn $DEPLOYPATH/storage/app/public $PUBLICPATH/storage || true
     - /bin/rm -f $DEPLOYPATH/bootstrap/cache/routes-v7.php $DEPLOYPATH/bootstrap/cache/config.php
     - /usr/local/bin/php $DEPLOYPATH/artisan migrate --force || true
     - /usr/local/bin/php $DEPLOYPATH/artisan config:cache || true
