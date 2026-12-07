@@ -319,20 +319,27 @@ export function DoctorLogoMark({ className = 'h-7 w-7' }: { className?: string }
       className={className}
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient id="mj-gold-grad" x1="10" y1="12" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#e2c05a" />
+          <stop offset="50%" stopColor="#c99a2c" />
+          <stop offset="100%" stopColor="#b08218" />
+        </linearGradient>
+      </defs>
       {/* Left M stem & diagonal */}
       <path
         d="M12 46V18H18.5L27.5 34.5L24 41L17.5 29V46H12Z"
-        fill="currentColor"
+        fill="url(#mj-gold-grad)"
       />
       {/* Facial profile / nasal bridge curve */}
       <path
         d="M35.5 14.5C36.8 19 36.2 22.8 33.8 25.8C31.2 29.1 28.8 32.8 28.8 37.8C28.8 42.3 31.3 46.2 35.6 48.2C32.7 45.2 31.9 41.4 33.2 37.9C34.4 34.8 37 32.5 39.2 31.5L40.6 30.8C41.8 30.2 42.4 28.9 41.7 27.9L39.6 25.1C39.2 24.5 39.2 23.7 39.6 23.1L40.4 21.8C40.9 21 40.6 19.9 39.7 19.5C38.4 18.8 37.1 16.9 35.5 14.5Z"
-        fill="currentColor"
+        fill="url(#mj-gold-grad)"
       />
       {/* Right J stem & hook */}
       <path
         d="M45.8 18H52V37.2C52 45.2 46.2 50 38.5 50C33.8 50 30.1 47.9 27.9 44.4C30.4 46.2 33.6 46.9 36.8 46.3C42.1 45.4 45.8 41.3 45.8 35.8V18Z"
-        fill="currentColor"
+        fill="url(#mj-gold-grad)"
       />
     </svg>
   );
