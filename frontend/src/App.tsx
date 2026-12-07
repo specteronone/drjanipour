@@ -452,10 +452,94 @@ export function App() {
             </div>
           )}
 
+          {/* Keep-Alive Primary Tabs: instant zero-remount switching */}
+          {hasSection('dashboard') && (
+            <div
+              className={
+                location.pathname === '/dashboard'
+                  ? 'flex-1 min-h-0 flex flex-col'
+                  : 'hidden'
+              }
+            >
+              {dashboard ? (
+                <DashboardView
+                  data={dashboard}
+                  onSelectPatient={(p, tab) =>
+                    navigate(tab ? `/patients/${p.id}/${tab}` : `/patients/${p.id}`)
+                  }
+                  onNavigate={(path) => navigate(path)}
+                  onStatusFilter={(status) => {
+                    setStatusFilter(status);
+                    navigate('/patients');
+                  }}
+                />
+              ) : dataLoading ? (
+                <DashboardSkeleton />
+              ) : (
+                <GlassCard className="p-12 text-center text-xs text-[#68666b]">
+                  اطلاعاتی یافت نشد
+                </GlassCard>
+              )}
+            </div>
+          )}
+
+          {hasSection('patients') && (
+            <div
+              className={
+                location.pathname === '/patients'
+                  ? 'flex-1 min-h-0 flex flex-col'
+                  : 'hidden'
+              }
+            >
+              <PatientsDirectoryView
+                patients={filteredPatients}
+                search={search}
+                onSearchChange={setSearch}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
+                onNewPatient={() => setShowNewModal(true)}
+                onSelectPatient={(p) => navigate(`/patients/${p.id}`)}
+                onRefresh={refreshClinicData}
+              />
+            </div>
+          )}
+
+          {hasSection('visits') && (
+            <div
+              className={
+                location.pathname === '/visits'
+                  ? 'flex-1 min-h-0 flex flex-col'
+                  : 'hidden'
+              }
+            >
+              <VisitsSectionView
+                patients={patients}
+                onSelectPatient={(p) => navigate(`/patients/${p.id}`)}
+                onRefresh={refreshClinicData}
+              />
+            </div>
+          )}
+
+          {hasSection('surgeries') && (
+            <div
+              className={
+                location.pathname === '/surgeries'
+                  ? 'flex-1 min-h-0 flex flex-col'
+                  : 'hidden'
+              }
+            >
+              <SurgeriesSectionView
+                patients={patients}
+                onSelectPatient={(p) => navigate(`/patients/${p.id}`)}
+                onRefresh={refreshClinicData}
+              />
+            </div>
+          )}
+
           <Suspense fallback={<PageSkeleton />}>
             <div
               className={
-                isViewportAnchoredRoute ? 'flex-1 min-h-0 flex flex-col' : ''
+                isViewportAnchoredRoute ? 'hidden' : ''
               }
             >
               <Routes>
@@ -467,25 +551,7 @@ export function App() {
                 element={
                   !hasSection('dashboard') ? (
                     <Navigate to={defaultAllowedPath} replace />
-                  ) : dashboard ? (
-                    <DashboardView
-                      data={dashboard}
-                      onSelectPatient={(p, tab) =>
-                        navigate(tab ? `/patients/${p.id}/${tab}` : `/patients/${p.id}`)
-                      }
-                      onNavigate={(path) => navigate(path)}
-                      onStatusFilter={(status) => {
-                        setStatusFilter(status);
-                        navigate('/patients');
-                      }}
-                    />
-                  ) : dataLoading ? (
-                    <DashboardSkeleton />
-                  ) : (
-                    <GlassCard className="p-12 text-center text-xs text-[#68666b]">
-                      اطلاعاتی یافت نشد
-                    </GlassCard>
-                  )
+                  ) : null
                 }
               />
 
@@ -494,18 +560,7 @@ export function App() {
                 element={
                   !hasSection('patients') ? (
                     <Navigate to={defaultAllowedPath} replace />
-                  ) : (
-                    <PatientsDirectoryView
-                      patients={filteredPatients}
-                      search={search}
-                      onSearchChange={setSearch}
-                      statusFilter={statusFilter}
-                      onStatusFilterChange={setStatusFilter}
-                      onNewPatient={() => setShowNewModal(true)}
-                      onSelectPatient={(p) => navigate(`/patients/${p.id}`)}
-                      onRefresh={refreshClinicData}
-                    />
-                  )
+                  ) : null
                 }
               />
 
@@ -545,13 +600,7 @@ export function App() {
                 element={
                   !hasSection('visits') ? (
                     <Navigate to={defaultAllowedPath} replace />
-                  ) : (
-                    <VisitsSectionView
-                      patients={patients}
-                      onSelectPatient={(p) => navigate(`/patients/${p.id}`)}
-                      onRefresh={refreshClinicData}
-                    />
-                  )
+                  ) : null
                 }
               />
 
@@ -560,13 +609,7 @@ export function App() {
                 element={
                   !hasSection('surgeries') ? (
                     <Navigate to={defaultAllowedPath} replace />
-                  ) : (
-                    <SurgeriesSectionView
-                      patients={patients}
-                      onSelectPatient={(p) => navigate(`/patients/${p.id}`)}
-                      onRefresh={refreshClinicData}
-                    />
-                  )
+                  ) : null
                 }
               />
 
