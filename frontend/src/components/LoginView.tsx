@@ -92,7 +92,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: User) => void }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full clinic-btn-bronze !py-3 !text-sm"
+            className="w-full clinic-btn-primary !py-3 !text-sm !bg-[linear-gradient(180deg,#e2c05a_0%,#c99a2c_100%)] !border-white/30 !shadow-[0_8px_22px_-8px_rgba(201,154,44,0.65)]"
           >
             <Sparkles className="h-4 w-4" />
             <span>{loading ? 'در حال ورود...' : 'ورود به سامانه مطب'}</span>
