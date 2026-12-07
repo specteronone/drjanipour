@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   CalendarClock,
@@ -28,6 +28,7 @@ import {
   DeleteConfirmModal,
   GlassCard,
   LuxurySelect,
+  PaginationBar,
   PatientSearchSelect,
   ShamsiDateInput,
   TableRowActions,
@@ -402,6 +403,19 @@ export function VisitsSectionView({
   }, [visitEntries]);
 
   const dayEntries = visitEntries.filter((entry) => entry.visit_date === selectedDate);
+  const [visitPage, setVisitPage] = useState(1);
+  const visitPageSize = 10;
+
+  useEffect(() => {
+    setVisitPage(1);
+  }, [selectedDate, viewMode]);
+
+  const visitTotalPages = Math.max(1, Math.ceil(dayEntries.length / visitPageSize));
+  const safeVisitPage = Math.min(visitPage, visitTotalPages);
+  const pagedEntries = dayEntries.slice(
+    (safeVisitPage - 1) * visitPageSize,
+    safeVisitPage * visitPageSize
+  );
 
   const openModal = () => {
     setEditingVisit(null);
@@ -547,14 +561,14 @@ export function VisitsSectionView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.08] text-[13px]">
-                  {dayEntries.map((entry, idx) => (
+                  {pagedEntries.map((entry, idx) => (
                     <tr
                       key={entry.key}
                       onClick={() => onSelectPatient(entry.patient)}
                       className="hover:bg-white/[0.04] transition-colors cursor-pointer"
                     >
                       <td className="py-4 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
-                        {toPersianDigits(idx + 1)}
+                        {toPersianDigits((safeVisitPage - 1) * visitPageSize + idx + 1)}
                       </td>
                       <td className="py-4 px-3 text-center align-middle font-bold text-[#f5f5f7]">
                         <div className="truncate">
@@ -586,6 +600,12 @@ export function VisitsSectionView({
               </table>
             </div>
           )}
+          <PaginationBar
+            page={safeVisitPage}
+            totalItems={dayEntries.length}
+            pageSize={visitPageSize}
+            onPageChange={setVisitPage}
+          />
         </GlassCard>
       )}
 
@@ -729,6 +749,20 @@ export function SurgeriesSectionView({
     .filter((p) => p.surgery_date === selectedDate)
     .sort((a, b) => (a.surgery_time ?? '').localeCompare(b.surgery_time ?? ''));
 
+  const [surgeryPage, setSurgeryPage] = useState(1);
+  const surgeryPageSize = 10;
+
+  useEffect(() => {
+    setSurgeryPage(1);
+  }, [selectedDate, viewMode]);
+
+  const surgeryTotalPages = Math.max(1, Math.ceil(daySurgeries.length / surgeryPageSize));
+  const safeSurgeryPage = Math.min(surgeryPage, surgeryTotalPages);
+  const pagedSurgeries = daySurgeries.slice(
+    (safeSurgeryPage - 1) * surgeryPageSize,
+    safeSurgeryPage * surgeryPageSize
+  );
+
   const openModal = () => {
     setEditingPatient(null);
     setForm({
@@ -864,7 +898,7 @@ export function SurgeriesSectionView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.08] text-[13px]">
-                  {daySurgeries.map((patient, idx) => {
+                  {pagedSurgeries.map((patient, idx) => {
                     const days = daysUntil(patient.surgery_date);
                     return (
                       <tr
@@ -873,7 +907,7 @@ export function SurgeriesSectionView({
                         className="hover:bg-white/[0.04] transition-colors cursor-pointer"
                       >
                         <td className="py-4 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
-                          {toPersianDigits(idx + 1)}
+                          {toPersianDigits((safeSurgeryPage - 1) * surgeryPageSize + idx + 1)}
                         </td>
                         <td className="py-4 px-2 text-center align-middle font-bold text-[#f5f5f7]">
                           <div className="truncate">
@@ -937,6 +971,12 @@ export function SurgeriesSectionView({
               </table>
             </div>
           )}
+          <PaginationBar
+            page={safeSurgeryPage}
+            totalItems={daySurgeries.length}
+            pageSize={surgeryPageSize}
+            onPageChange={setSurgeryPage}
+          />
         </GlassCard>
       )}
 

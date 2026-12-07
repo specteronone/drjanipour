@@ -188,7 +188,7 @@ export function DashboardView({
               چک‌لیست پیش از عمل برای ۱۰ روز آینده کامل است.
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.08]">
+            <div className="divide-y divide-white/[0.08] max-h-[340px] sm:max-h-[380px] overflow-y-auto">
               {checklistItems.map((item) => (
                 <button
                   key={item.key}

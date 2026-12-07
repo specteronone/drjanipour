@@ -8,6 +8,7 @@ import {
   DeleteConfirmModal,
   GlassCard,
   LuxurySelect,
+  PaginationBar,
   ShamsiDateInput,
   TableRowActions,
 } from './IosUI';
@@ -170,6 +171,17 @@ export function PatientsDirectoryView({
   onSelectPatient: (patient: Patient) => void;
   onRefresh: () => Promise<void>;
 }) {
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(patients.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedPatients = patients.slice((safePage - 1) * pageSize, safePage * pageSize);
+
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
   const [deleteConfirmPatient, setDeleteConfirmPatient] = useState<Patient | null>(null);
   const [saving, setSaving] = useState(false);
@@ -344,7 +356,7 @@ export function PatientsDirectoryView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.08] text-[13px]">
-                {patients.map((patient) => (
+                {pagedPatients.map((patient) => (
                   <tr
                     key={patient.id}
                     onClick={() => onSelectPatient(patient)}
@@ -385,6 +397,12 @@ export function PatientsDirectoryView({
             </table>
           </div>
         )}
+        <PaginationBar
+          page={safePage}
+          totalItems={patients.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+        />
       </GlassCard>
 
       {editingPatient && (

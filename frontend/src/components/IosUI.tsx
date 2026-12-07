@@ -571,6 +571,86 @@ export function TableRowActions({
   );
 }
 
+/** Compact Liquid Glass pagination bar for tables and directories. */
+export function PaginationBar({
+  page,
+  totalItems,
+  pageSize = 10,
+  onPageChange,
+}: {
+  page: number;
+  totalItems: number;
+  pageSize?: number;
+  onPageChange: (nextPage: number) => void;
+}) {
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  if (totalItems <= pageSize) return null;
+
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const start = (safePage - 1) * pageSize + 1;
+  const end = Math.min(totalItems, safePage * pageSize);
+
+  const pages: number[] = [];
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || Math.abs(i - safePage) <= 1) {
+      pages.push(i);
+    }
+  }
+
+  return (
+    <div className="border-t border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
+      <span className="text-[11px] font-semibold text-[#98989d] tabular-nums">
+        نمایش {toPersianDigits(start)} تا {toPersianDigits(end)} از {toPersianDigits(totalItems)} مورد
+      </span>
+
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          disabled={safePage <= 1}
+          onClick={() => onPageChange(safePage - 1)}
+          aria-label="صفحه قبل"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-[#f5f5f7] hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+        >
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+
+        {pages.map((p, idx) => {
+          const prev = pages[idx - 1];
+          const showEllipsis = prev !== undefined && p - prev > 1;
+          return (
+            <React.Fragment key={p}>
+              {showEllipsis && (
+                <span className="px-1 text-[11px] text-[#98989d] select-none">…</span>
+              )}
+              <button
+                type="button"
+                onClick={() => onPageChange(p)}
+                className={`inline-flex h-8 min-w-[32px] px-2 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-all cursor-pointer ${
+                  p === safePage
+                    ? 'lux-active-pill'
+                    : 'border border-white/10 bg-white/[0.04] text-[#98989d] hover:text-[#f5f5f7] hover:bg-white/10'
+                }`}
+              >
+                {toPersianDigits(p)}
+              </button>
+            </React.Fragment>
+          );
+        })}
+
+        <button
+          type="button"
+          disabled={safePage >= totalPages}
+          onClick={() => onPageChange(safePage + 1)}
+          aria-label="صفحه بعد"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-[#f5f5f7] hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Confirmation modal used before destructive or schedule-clearing actions. */
 export function DeleteConfirmModal({
   title,
