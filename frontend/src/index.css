@@ -51,10 +51,10 @@
   }
 
   :root[data-accent="rose"] {
-    --apple-blue: #ff375f;
-    --apple-blue-hover: #ff6482;
-    --apple-blue-soft: rgba(255, 55, 95, 0.2);
-    --apple-blue-glow: rgba(0, 0, 0, 0.16);
+    --apple-blue: #b85c6f;
+    --apple-blue-hover: #d1788a;
+    --apple-blue-soft: rgba(184, 92, 111, 0.2);
+    --apple-blue-glow: rgba(184, 92, 111, 0.24);
   }
 
   body {
@@ -758,9 +758,9 @@
 }
 
 :root[data-accent="rose"] {
-  --apple-blue: #ff375f;
-  --apple-blue-hover: #ff6482;
-  --apple-blue-soft: rgba(255, 55, 95, 0.2);
+  --apple-blue: #b85c6f;
+  --apple-blue-hover: #d1788a;
+  --apple-blue-soft: rgba(184, 92, 111, 0.2);
 }
 
 /* Dynamic Accent Mapping across components */

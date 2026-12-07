@@ -62,7 +62,7 @@ const ACCENT_OPTIONS: {
   { key: 'neutral', label: 'خنثی', swatch: '#636366' },
   { key: 'indigo', label: 'نیلی', swatch: '#5e5ce6' },
   { key: 'teal', label: 'فیروزه‌ای', swatch: '#0099b8' },
-  { key: 'rose', label: 'مرجانی', swatch: '#ff375f' },
+  { key: 'rose', label: 'رزگلد', swatch: '#b85c6f' },
 ];
 
 const SETTINGS_GROUPS: SettingsGroup[] = [

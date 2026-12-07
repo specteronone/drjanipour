@@ -372,7 +372,7 @@ export function App() {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#ff453a]/30 bg-[#ff453a]/15 hover:bg-[#ff453a]/25 px-3 py-2 text-[11px] font-bold text-[#ff6961] transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#d95b66]/30 bg-[#d95b66]/12 hover:bg-[#d95b66]/22 px-3 py-2 text-[11px] font-bold text-[#e5737d] transition-colors cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>خروج از حساب</span>
@@ -420,7 +420,7 @@ export function App() {
             onClick={handleLogout}
             title="خروج از حساب"
             aria-label="خروج از حساب"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 cursor-pointer transition-colors"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#d95b66]/30 bg-[#d95b66]/12 hover:bg-[#d95b66]/22 text-[#e06570] cursor-pointer transition-colors"
           >
             <LogOut className="h-4 w-4" />
           </button>
