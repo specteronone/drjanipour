@@ -261,8 +261,8 @@ export function App() {
           onClick={() => navigateFromSidebar('/dashboard')}
           className="w-full flex items-center gap-3 text-right cursor-pointer group"
         >
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lux-active-pill group-hover:scale-105 transition-transform">
-            <DoctorLogoMark className="h-9 w-9 text-white" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl mj-brand-squircle group-hover:scale-105 transition-transform">
+            <DoctorLogoMark className="h-9 w-9" />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-black tracking-tight text-[#f5f5f7] truncate">
@@ -363,8 +363,8 @@ export function App() {
           onClick={() => navigateFromSidebar('/dashboard')}
           className="flex items-center gap-2.5 min-w-0 text-right cursor-pointer"
         >
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full lux-active-pill">
-            <DoctorLogoMark className="h-6 w-6 text-white" />
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full mj-brand-squircle">
+            <DoctorLogoMark className="h-6 w-6" />
           </span>
           <div className="min-w-0">
             <p className="text-xs font-black text-[#f5f5f7] truncate">کلینیک دکتر جانی‌پور</p>
