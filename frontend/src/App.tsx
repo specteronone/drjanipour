@@ -389,9 +389,9 @@ export function App() {
   );
 
   return (
-    <div className="h-[100dvh] overflow-hidden lg:h-auto lg:min-h-screen lg:overflow-visible flex flex-col lg:flex-row">
+    <div className="h-[100dvh] overflow-hidden flex flex-col lg:flex-row">
       {/* Desktop Right-Hand RTL Apple Liquid Glass Sidebar */}
-      <aside className="no-print hidden lg:block lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen p-4">
+      <aside className="no-print hidden lg:block lg:w-72 lg:shrink-0 h-full p-4">
         {sidebarContent}
       </aside>
 
@@ -434,16 +434,16 @@ export function App() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto lg:overflow-visible px-3 sm:px-6 lg:px-8 pt-3 pb-24 lg:py-7">
-        <div className="mx-auto max-w-6xl">
+      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-3 pb-24 lg:py-6">
+        <div className="mx-auto max-w-6xl h-full flex flex-col">
           {showGlobalBackBar && (
-            <div className="no-print mb-5">
+            <div className="no-print shrink-0 mb-5">
               <BackArrowButton onClick={() => goBack('/dashboard')} />
             </div>
           )}
 
           <Suspense fallback={<PageSkeleton />}>
-            <div key={routeTransitionKey} className="lg-page-enter">
+            <div key={routeTransitionKey} className="lg-page-enter flex-1 min-h-0 flex flex-col">
               <Routes>
               <Route path="/" element={<Navigate to={defaultAllowedPath} replace />} />
               <Route path="/reminders" element={<Navigate to={defaultAllowedPath} replace />} />

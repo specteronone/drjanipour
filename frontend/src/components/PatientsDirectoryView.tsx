@@ -11,6 +11,7 @@ import {
   PaginationBar,
   ShamsiDateInput,
   TableRowActions,
+  useAutoPageSize,
 } from './IosUI';
 
 const STATUS_FILTERS: { key: '' | ClinicStatus; label: string; dot: string }[] = [
@@ -172,7 +173,8 @@ export function PatientsDirectoryView({
   onRefresh: () => Promise<void>;
 }) {
   const [page, setPage] = useState(1);
-  const pageSize = 6;
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+  const pageSize = useAutoPageSize(tableContainerRef, 52, 42, 6);
 
   useEffect(() => {
     setPage(1);
@@ -252,7 +254,7 @@ export function PatientsDirectoryView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="h-full flex flex-col gap-3 sm:gap-4 min-h-0">
       {toast && (
         <div className="fixed bottom-6 left-6 z-50 rounded-full lux-liquid-glass border border-[#0a84ff]/40 px-5 py-2.5 text-xs font-bold text-[#f5f5f7] shadow-xl">
           {toast}
@@ -260,7 +262,7 @@ export function PatientsDirectoryView({
       )}
 
       {/* Unified Top Bar matching Visits & Surgeries */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="ds-page-title">
             پرونده بیماران
@@ -274,7 +276,7 @@ export function PatientsDirectoryView({
       </div>
 
       {/* Search & Status Pills */}
-      <GlassCard className="p-3 sm:px-5 rounded-[22px] flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <GlassCard className="shrink-0 p-3 sm:px-5 rounded-[22px] flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#98989d]" />
           <input
@@ -321,9 +323,9 @@ export function PatientsDirectoryView({
       </GlassCard>
 
       {/* Centered Fixed-Width Patient Directory Table matching Visits & Surgeries */}
-      <GlassCard className="overflow-hidden">
+      <GlassCard className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {patients.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-12 text-center space-y-3">
+          <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-3">
             <p className="text-xs text-[#98989d]">پرونده‌ای با این مشخصات یافت نشد.</p>
             <button
               type="button"
@@ -335,7 +337,7 @@ export function PatientsDirectoryView({
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div ref={tableContainerRef} className="flex-1 min-h-0 overflow-auto">
             <table className="w-full min-w-[780px] table-fixed text-center border-collapse">
               <colgroup>
                 <col className="w-[21%]" />

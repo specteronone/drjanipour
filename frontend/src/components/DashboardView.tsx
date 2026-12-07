@@ -74,9 +74,9 @@ export function DashboardView({
   ];
 
   return (
-    <div className="space-y-3 sm:space-y-5">
+    <div className="h-full flex flex-col gap-3 sm:gap-4 min-h-0">
       {/* Clean Dashboard Header: Title on Right, Today Badge on Left */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="shrink-0 flex items-center justify-between gap-3">
         <h1 className="ds-page-title">
           داشبورد
         </h1>
@@ -86,7 +86,7 @@ export function DashboardView({
       </div>
 
       {/* 4 Apple Dark Liquid Glass KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={() => onStatusFilter('')}
@@ -169,9 +169,9 @@ export function DashboardView({
       </div>
 
       {/* Balanced 2-Column Summary Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
-        <GlassCard className="lg:col-span-6 flex flex-col overflow-hidden">
-          <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
+      <div className="flex-1 min-h-0 grid grid-cols-1 grid-rows-[minmax(160px,1fr)_auto] lg:grid-cols-12 lg:grid-rows-1 gap-3 sm:gap-5">
+        <GlassCard className="lg:col-span-6 h-full min-h-0 flex flex-col overflow-hidden">
+          <div className="shrink-0 px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4 text-[#0a84ff]" />
               <h2 className="text-xs sm:text-sm font-extrabold text-[#f5f5f7]">چک‌لیست پیش از عمل (۱۰ روز آینده)</h2>
@@ -184,11 +184,11 @@ export function DashboardView({
           </div>
 
           {checklistItems.length === 0 ? (
-            <div className="p-4 sm:p-8 text-center text-xs text-[#98989d]">
+            <div className="flex-1 flex items-center justify-center p-4 sm:p-8 text-center text-xs text-[#98989d]">
               چک‌لیست پیش از عمل برای ۱۰ روز آینده کامل است.
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.08] max-h-[175px] sm:max-h-[240px] lg:max-h-[280px] overflow-y-auto">
+            <div className="divide-y divide-white/[0.08] flex-1 min-h-0 overflow-y-auto">
               {checklistItems.map((item) => (
                 <button
                   key={item.key}
@@ -214,7 +214,7 @@ export function DashboardView({
           )}
         </GlassCard>
 
-        <GlassCard className="lg:col-span-6 flex flex-col p-4 sm:p-5 space-y-3 sm:space-y-4">
+        <GlassCard className="lg:col-span-6 lg:h-full min-h-0 flex flex-col p-4 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-[#f5f5f7]">توزیع وضعیت پرونده‌ها</h2>
             <button

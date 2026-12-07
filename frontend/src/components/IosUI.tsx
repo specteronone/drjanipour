@@ -654,6 +654,35 @@ export function TableRowActions({
   );
 }
 
+export function useAutoPageSize(
+  containerRef: React.RefObject<HTMLElement | null>,
+  rowHeight = 52,
+  headerHeight = 42,
+  fallback = 6,
+): number {
+  const [pageSize, setPageSize] = useState(fallback);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const compute = () => {
+      const available = el.clientHeight - headerHeight;
+      if (available <= 0) return;
+      const next = Math.max(4, Math.floor(available / rowHeight));
+      setPageSize((prev) => (prev === next ? prev : next));
+    };
+
+    compute();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(compute);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [containerRef, rowHeight, headerHeight]);
+
+  return pageSize;
+}
+
 /** Compact Liquid Glass pagination bar for tables and directories. */
 export function PaginationBar({
   page,
@@ -681,7 +710,7 @@ export function PaginationBar({
   }
 
   return (
-    <div className="border-t border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
+    <div className="shrink-0 border-t border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
       <span className="text-[11px] font-semibold text-[#98989d] tabular-nums">
         نمایش {toPersianDigits(start)} تا {toPersianDigits(end)} از {toPersianDigits(totalItems)} مورد
       </span>

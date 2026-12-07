@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
   CalendarClock,
@@ -32,6 +32,7 @@ import {
   PatientSearchSelect,
   ShamsiDateInput,
   TableRowActions,
+  useAutoPageSize,
 } from './IosUI';
 
 interface CalendarDayItem {
@@ -404,7 +405,8 @@ export function VisitsSectionView({
 
   const dayEntries = visitEntries.filter((entry) => entry.visit_date === selectedDate);
   const [visitPage, setVisitPage] = useState(1);
-  const visitPageSize = 6;
+  const visitTableRef = useRef<HTMLDivElement>(null);
+  const visitPageSize = useAutoPageSize(visitTableRef, 52, 42, 6);
 
   useEffect(() => {
     setVisitPage(1);
@@ -505,30 +507,32 @@ export function VisitsSectionView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className={viewMode === 'day' ? 'h-full flex flex-col gap-3 sm:gap-4 min-h-0' : 'space-y-5'}>
       {toast && (
         <div className="fixed bottom-6 left-6 z-50 rounded-full lux-liquid-glass border border-[#0a84ff]/40 px-5 py-2.5 text-xs font-bold text-[#f5f5f7] shadow-xl">
           {toast}
         </div>
       )}
 
-      <ScheduleHeaderAndControls
-        title="بخش ویزیت"
-        actionLabel="ثبت ویزیت"
-        onOpenModal={openModal}
-        viewMode={viewMode}
-        onChangeViewMode={setViewMode}
-        selectedDate={selectedDate}
-        onChangeDate={setSelectedDate}
-        todayIso={today}
-        itemsByDate={itemsByDate}
-        onSelectPatient={onSelectPatient}
-      />
+      <div className="shrink-0">
+        <ScheduleHeaderAndControls
+          title="بخش ویزیت"
+          actionLabel="ثبت ویزیت"
+          onOpenModal={openModal}
+          viewMode={viewMode}
+          onChangeViewMode={setViewMode}
+          selectedDate={selectedDate}
+          onChangeDate={setSelectedDate}
+          todayIso={today}
+          itemsByDate={itemsByDate}
+          onSelectPatient={onSelectPatient}
+        />
+      </div>
 
       {viewMode === 'day' && (
-        <GlassCard className="overflow-hidden">
+        <GlassCard className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {dayEntries.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-10 text-center space-y-3">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
               <p className="text-xs text-[#98989d]">در این تاریخ ویزیتی ثبت نشده است.</p>
               <button
                 type="button"
@@ -540,7 +544,7 @@ export function VisitsSectionView({
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto lg:overflow-visible">
+            <div ref={visitTableRef} className="flex-1 min-h-0 overflow-auto">
               <table className="w-full min-w-[640px] lg:min-w-0 table-fixed text-center border-collapse">
                 <colgroup>
                   <col className="w-[7%]" />
@@ -750,7 +754,8 @@ export function SurgeriesSectionView({
     .sort((a, b) => (a.surgery_time ?? '').localeCompare(b.surgery_time ?? ''));
 
   const [surgeryPage, setSurgeryPage] = useState(1);
-  const surgeryPageSize = 6;
+  const surgeryTableRef = useRef<HTMLDivElement>(null);
+  const surgeryPageSize = useAutoPageSize(surgeryTableRef, 52, 42, 6);
 
   useEffect(() => {
     setSurgeryPage(1);
@@ -836,30 +841,32 @@ export function SurgeriesSectionView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className={viewMode === 'day' ? 'h-full flex flex-col gap-3 sm:gap-4 min-h-0' : 'space-y-5'}>
       {toast && (
         <div className="fixed bottom-6 left-6 z-50 rounded-full lux-liquid-glass border border-[#0a84ff]/40 px-5 py-2.5 text-xs font-bold text-[#f5f5f7] shadow-xl">
           {toast}
         </div>
       )}
 
-      <ScheduleHeaderAndControls
-        title="بخش عمل"
-        actionLabel="ثبت عمل"
-        onOpenModal={openModal}
-        viewMode={viewMode}
-        onChangeViewMode={setViewMode}
-        selectedDate={selectedDate}
-        onChangeDate={setSelectedDate}
-        todayIso={today}
-        itemsByDate={itemsByDate}
-        onSelectPatient={onSelectPatient}
-      />
+      <div className="shrink-0">
+        <ScheduleHeaderAndControls
+          title="بخش عمل"
+          actionLabel="ثبت عمل"
+          onOpenModal={openModal}
+          viewMode={viewMode}
+          onChangeViewMode={setViewMode}
+          selectedDate={selectedDate}
+          onChangeDate={setSelectedDate}
+          todayIso={today}
+          itemsByDate={itemsByDate}
+          onSelectPatient={onSelectPatient}
+        />
+      </div>
 
       {viewMode === 'day' && (
-        <GlassCard className="overflow-hidden">
+        <GlassCard className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {daySurgeries.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-10 text-center space-y-3">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
               <p className="text-xs text-[#98989d]">در این تاریخ عملی ثبت نشده است.</p>
               <button
                 type="button"
@@ -871,7 +878,7 @@ export function SurgeriesSectionView({
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto lg:overflow-visible">
+            <div ref={surgeryTableRef} className="flex-1 min-h-0 overflow-auto">
               <table className="w-full min-w-[760px] lg:min-w-0 table-fixed text-center border-collapse">
                 <colgroup>
                   <col className="w-[6%]" />
