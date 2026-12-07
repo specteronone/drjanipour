@@ -188,6 +188,9 @@ export function App() {
   useEffect(() => {
     if (!user) return;
     loadInitial();
+    // Preload secondary route chunks so switching to Settings or Patient Detail never flashes a skeleton
+    void import('./components/PatientDetailView');
+    void import('./components/SettingsView');
   }, [user, loadInitial]);
 
   // Instant in-memory search & status filtering eliminates request lag on keystrokes
@@ -279,9 +282,12 @@ export function App() {
     navigate(path);
   };
 
-  const routeTransitionKey = location.pathname.startsWith('/patients/')
-    ? `/patients/${location.pathname.split('/')[2] ?? ''}`
-    : location.pathname;
+  const isViewportAnchoredRoute =
+    location.pathname === '/dashboard' ||
+    location.pathname === '/' ||
+    location.pathname === '/patients' ||
+    location.pathname === '/visits' ||
+    location.pathname === '/surgeries';
 
   const showGlobalBackBar =
     location.pathname !== '/dashboard' &&
@@ -435,7 +441,11 @@ export function App() {
 
       {/* Main Content Workspace */}
       <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-3 pb-24 lg:py-6">
-        <div className="mx-auto max-w-6xl h-full flex flex-col">
+        <div
+          className={`mx-auto max-w-6xl flex flex-col ${
+            isViewportAnchoredRoute ? 'h-full' : ''
+          }`}
+        >
           {showGlobalBackBar && (
             <div className="no-print shrink-0 mb-5">
               <BackArrowButton onClick={() => goBack('/dashboard')} />
@@ -443,7 +453,11 @@ export function App() {
           )}
 
           <Suspense fallback={<PageSkeleton />}>
-            <div key={routeTransitionKey} className="lg-page-enter flex-1 min-h-0 flex flex-col">
+            <div
+              className={
+                isViewportAnchoredRoute ? 'flex-1 min-h-0 flex flex-col' : ''
+              }
+            >
               <Routes>
               <Route path="/" element={<Navigate to={defaultAllowedPath} replace />} />
               <Route path="/reminders" element={<Navigate to={defaultAllowedPath} replace />} />

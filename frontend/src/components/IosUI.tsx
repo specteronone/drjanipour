@@ -662,7 +662,7 @@ export function useAutoPageSize(
 ): number {
   const [pageSize, setPageSize] = useState(fallback);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!containerEl) return;
 
     const compute = () => {
