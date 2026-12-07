@@ -35,6 +35,8 @@ export interface User {
   role_name?: string;
   permissions?: AppSectionKey[];
   title: string | null;
+  theme?: 'dark' | 'light';
+  accent?: AccentPalette;
 }
 
 export type JourneyStage =

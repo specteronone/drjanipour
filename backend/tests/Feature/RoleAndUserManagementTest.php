@@ -73,5 +73,22 @@ class RoleAndUserManagementTest extends TestCase
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/users')
             ->assertForbidden();
+
+        // Verify per-user theme & accent preferences persist
+        $prefRes = $this->withHeader('Authorization', "Bearer {$token}")
+            ->putJson('/api/auth/preferences', [
+                'theme' => 'light',
+                'accent' => 'rose',
+            ]);
+
+        $prefRes->assertOk()
+            ->assertJsonPath('user.theme', 'light')
+            ->assertJsonPath('user.accent', 'rose');
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/auth/me')
+            ->assertOk()
+            ->assertJsonPath('user.theme', 'light')
+            ->assertJsonPath('user.accent', 'rose');
     }
 }

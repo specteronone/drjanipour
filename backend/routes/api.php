@@ -16,6 +16,7 @@ Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/change-password', [AuthController::class, 'changePassword']);
+        Route::put('/preferences', [AuthController::class, 'updatePreferences']);
     });
 });
 

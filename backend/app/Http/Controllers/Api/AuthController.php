@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -84,5 +85,31 @@ class AuthController extends Controller
         ]);
 
         return response()->json(['message' => 'رمز عبور با موفقیت تغییر یافت.']);
+    }
+
+    public function updatePreferences(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'theme' => ['nullable', Rule::in(['dark', 'light'])],
+            'accent' => ['nullable', Rule::in(['blue', 'gold', 'neutral', 'indigo', 'teal', 'rose'])],
+        ]);
+
+        $user = $request->user();
+        $payload = [];
+
+        if (isset($validated['theme'])) {
+            $payload['theme'] = $validated['theme'];
+        }
+        if (isset($validated['accent'])) {
+            $payload['accent'] = $validated['accent'];
+        }
+
+        if (! empty($payload)) {
+            $user->update($payload);
+        }
+
+        return response()->json([
+            'user' => $user->fresh()->toApiArray(),
+        ]);
     }
 }

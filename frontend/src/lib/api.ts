@@ -94,6 +94,15 @@ export const clinicApi = {
       body: JSON.stringify(payload),
     }),
 
+  updatePreferences: (payload: {
+    theme?: 'dark' | 'light';
+    accent?: 'blue' | 'gold' | 'neutral' | 'indigo' | 'teal' | 'rose';
+  }) =>
+    request<{ user: User }>('/auth/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
   getDashboard: () => request<DashboardData>('/dashboard'),
 
   getPatients: (params?: { search?: string; stage?: string; readiness?: string; clinic_status?: string }) => {

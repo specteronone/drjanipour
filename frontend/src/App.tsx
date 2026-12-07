@@ -133,6 +133,39 @@ export function App() {
     setTemplates(tplRes.templates);
   }, []);
 
+  const applyUserSession = useCallback((u: User) => {
+    setUser(u);
+    if (u.theme === 'light' || u.theme === 'dark') {
+      setTheme(u.theme);
+    }
+    if (
+      u.accent === 'blue' ||
+      u.accent === 'gold' ||
+      u.accent === 'neutral' ||
+      u.accent === 'indigo' ||
+      u.accent === 'teal' ||
+      u.accent === 'rose'
+    ) {
+      setAccent(u.accent);
+    }
+  }, []);
+
+  const handleThemeChange = useCallback((next: 'dark' | 'light') => {
+    setTheme(next);
+    clinicApi
+      .updatePreferences({ theme: next })
+      .then((res) => setUser(res.user))
+      .catch(() => {});
+  }, []);
+
+  const handleAccentChange = useCallback((next: AccentPalette) => {
+    setAccent(next);
+    clinicApi
+      .updatePreferences({ accent: next })
+      .then((res) => setUser(res.user))
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     const token = getStoredToken();
     if (!token) {
@@ -141,10 +174,10 @@ export function App() {
     }
     clinicApi
       .me()
-      .then((res) => setUser(res.user))
+      .then((res) => applyUserSession(res.user))
       .catch(() => setStoredToken(null))
       .finally(() => setAuthChecking(false));
-  }, []);
+  }, [applyUserSession]);
 
   useEffect(() => {
     if (!user) return;
@@ -197,7 +230,7 @@ export function App() {
   }
 
   if (!user) {
-    return <LoginView onSuccess={(u) => setUser(u)} />;
+    return <LoginView onSuccess={applyUserSession} />;
   }
 
   const allNavItems: {
@@ -303,7 +336,7 @@ export function App() {
         <div className="ios-segmented-track grid grid-cols-2 gap-1">
           <button
             type="button"
-            onClick={() => setTheme('light')}
+            onClick={() => handleThemeChange('light')}
             className={`flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-bold transition-all cursor-pointer ${
               theme === 'light' ? 'lux-active-pill' : 'text-[#98989d] hover:text-[#f5f5f7]'
             }`}
@@ -313,7 +346,7 @@ export function App() {
           </button>
           <button
             type="button"
-            onClick={() => setTheme('dark')}
+            onClick={() => handleThemeChange('dark')}
             className={`flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[11px] font-bold transition-all cursor-pointer ${
               theme === 'dark' ? 'lux-active-pill' : 'text-[#98989d] hover:text-[#f5f5f7]'
             }`}
@@ -375,7 +408,7 @@ export function App() {
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            onClick={() => handleThemeChange(theme === 'dark' ? 'light' : 'dark')}
             aria-label={theme === 'dark' ? 'حالت روشن' : 'حالت تیره'}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.08] border border-white/15 text-[#f5f5f7] cursor-pointer"
           >
@@ -531,9 +564,9 @@ export function App() {
                       user={user}
                       templates={templates}
                       theme={theme}
-                      onThemeChange={setTheme}
+                      onThemeChange={handleThemeChange}
                       accent={accent}
-                      onAccentChange={setAccent}
+                      onAccentChange={handleAccentChange}
                       onTemplatesChanged={refreshTemplates}
                       onLogout={handleLogout}
                     />

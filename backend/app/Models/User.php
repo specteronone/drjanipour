@@ -25,6 +25,8 @@ class User extends Authenticatable
         'role',
         'role_id',
         'title',
+        'theme',
+        'accent',
     ];
 
     protected $hidden = [
@@ -80,6 +82,8 @@ class User extends Authenticatable
             'role_name' => $this->clinicRole?->name ?? ($this->role === 'doctor' ? 'پزشک' : 'پرسنل'),
             'permissions' => $this->resolvedPermissions(),
             'title' => $this->title,
+            'theme' => $this->theme ?? 'dark',
+            'accent' => $this->accent ?? 'gold',
         ];
     }
 }
