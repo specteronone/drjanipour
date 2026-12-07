@@ -68,16 +68,55 @@ function PatientRouteWrapper({
   );
 }
 
+function readCachedJson<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function clearClinicBootCache() {
+  try {
+    localStorage.removeItem('clinic_cached_user');
+    localStorage.removeItem('clinic_cached_dashboard');
+    localStorage.removeItem('clinic_cached_patients');
+    localStorage.removeItem('clinic_cached_templates');
+  } catch {
+    // ignore
+  }
+}
+
 export function App() {
-  const [user, setUser] = useState<User | null>(null);
-  const [authChecking, setAuthChecking] = useState(true);
+  const hasStoredToken = Boolean(getStoredToken());
+  const [user, setUser] = useState<User | null>(() =>
+    hasStoredToken ? readCachedJson<User>('clinic_cached_user') : null
+  );
+  const [authChecking, setAuthChecking] = useState(() =>
+    hasStoredToken ? !readCachedJson<User>('clinic_cached_user') : false
+  );
   const [dataLoading, setDataLoading] = useState(false);
 
   const [showNewModal, setShowNewModal] = useState(false);
 
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [patients, setPatients] = useState<Patient[]>([]);
-  const [templates, setTemplates] = useState<ClinicTemplate[]>([]);
+  const [dashboard, setDashboard] = useState<DashboardData | null>(() =>
+    hasStoredToken ? readCachedJson<DashboardData>('clinic_cached_dashboard') : null
+  );
+  const [patients, setPatients] = useState<Patient[]>(() =>
+    hasStoredToken ? readCachedJson<Patient[]>('clinic_cached_patients') ?? [] : []
+  );
+  const [templates, setTemplates] = useState<ClinicTemplate[]>(() =>
+    hasStoredToken ? readCachedJson<ClinicTemplate[]>('clinic_cached_templates') ?? [] : []
+  );
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -120,6 +159,9 @@ export function App() {
       setDashboard(dashRes);
       setPatients(patRes.data);
       setTemplates(tplRes.templates);
+      writeCachedJson('clinic_cached_dashboard', dashRes);
+      writeCachedJson('clinic_cached_patients', patRes.data);
+      writeCachedJson('clinic_cached_templates', tplRes.templates);
     } finally {
       setDataLoading(false);
     }
@@ -132,15 +174,19 @@ export function App() {
     ]);
     setDashboard(dashRes);
     setPatients(patRes.data);
+    writeCachedJson('clinic_cached_dashboard', dashRes);
+    writeCachedJson('clinic_cached_patients', patRes.data);
   }, []);
 
   const refreshTemplates = useCallback(async () => {
     const tplRes = await clinicApi.getTemplates();
     setTemplates(tplRes.templates);
+    writeCachedJson('clinic_cached_templates', tplRes.templates);
   }, []);
 
   const applyUserSession = useCallback((u: User) => {
     setUser(u);
+    writeCachedJson('clinic_cached_user', u);
     if (u.theme === 'light' || u.theme === 'dark') {
       setTheme(u.theme);
     }
@@ -175,13 +221,18 @@ export function App() {
   useEffect(() => {
     const token = getStoredToken();
     if (!token) {
+      clearClinicBootCache();
       setAuthChecking(false);
       return;
     }
     clinicApi
       .me()
       .then((res) => applyUserSession(res.user))
-      .catch(() => setStoredToken(null))
+      .catch(() => {
+        setStoredToken(null);
+        clearClinicBootCache();
+        setUser(null);
+      })
       .finally(() => setAuthChecking(false));
   }, [applyUserSession]);
 
@@ -223,6 +274,7 @@ export function App() {
       // ignore
     }
     setStoredToken(null);
+    clearClinicBootCache();
     setUser(null);
     setDashboard(null);
     setPatients([]);
@@ -401,8 +453,8 @@ export function App() {
         {sidebarContent}
       </aside>
 
-      {/* Mobile & Tablet Top Bar */}
-      <header className="no-print lg:hidden shrink-0 z-40 mx-3 mt-2 lux-liquid-glass rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
+      {/* Mobile & Tablet Top Bar (respects iPhone notch / Dynamic Island safe area) */}
+      <header className="no-print lg:hidden shrink-0 z-40 mx-3 mt-[max(0.5rem,env(safe-area-inset-top))] lux-liquid-glass rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => navigateFromSidebar('/dashboard')}
@@ -440,7 +492,7 @@ export function App() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-3 pb-24 lg:py-6">
+      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:py-6">
         <div
           className={`mx-auto max-w-6xl flex flex-col ${
             isViewportAnchoredRoute ? 'h-full' : ''
@@ -640,8 +692,8 @@ export function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Floating Liquid Glass Tab Bar Capsule (Screenshot 377 style) */}
-      <nav className="no-print lg:hidden fixed bottom-3 inset-x-3 z-40 lg-mobile-tabbar rounded-full p-1.5 flex items-center justify-around gap-1">
+      {/* Mobile Bottom Floating Liquid Glass Tab Bar Capsule (respects iPhone Home Indicator) */}
+      <nav className="no-print lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-40 lg-mobile-tabbar rounded-full p-1.5 flex items-center justify-around gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(item.path);

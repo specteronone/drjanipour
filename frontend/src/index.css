@@ -1017,3 +1017,33 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+@media (max-width: 1023px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .lux-liquid-glass,
+  .ios26-liquid-glass,
+  .lg-mobile-tabbar {
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+  }
+
+  .lux-card,
+  .ios-input,
+  .ios-segmented-track,
+  .clinic-btn-secondary {
+    backdrop-filter: blur(10px) saturate(125%);
+    -webkit-backdrop-filter: blur(10px) saturate(125%);
+  }
+}
