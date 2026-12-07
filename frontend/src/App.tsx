@@ -81,13 +81,13 @@ export function App() {
   });
   const [accent, setAccent] = useState<AccentPalette>(() => {
     const saved = localStorage.getItem('clinic_accent');
-    return saved === 'gold' ||
+    return saved === 'blue' ||
       saved === 'neutral' ||
       saved === 'indigo' ||
       saved === 'teal' ||
       saved === 'rose'
       ? saved
-      : 'blue';
+      : 'gold';
   });
 
   useEffect(() => {

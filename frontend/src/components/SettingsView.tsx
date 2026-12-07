@@ -58,7 +58,7 @@ const ACCENT_OPTIONS: {
   swatch: string;
 }[] = [
   { key: 'blue', label: 'آبی اپل', swatch: '#0a84ff' },
-  { key: 'gold', label: 'طلایی', swatch: '#c89128' },
+  { key: 'gold', label: 'طلایی', swatch: '#c99a2c' },
   { key: 'neutral', label: 'خنثی', swatch: '#636366' },
   { key: 'indigo', label: 'نیلی', swatch: '#5e5ce6' },
   { key: 'teal', label: 'فیروزه‌ای', swatch: '#0099b8' },
