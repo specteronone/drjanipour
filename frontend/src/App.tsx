@@ -12,7 +12,13 @@ import {
 } from 'lucide-react';
 import { SurgeriesSectionView, VisitsSectionView } from './components/ClinicScheduleViews';
 import { DashboardView } from './components/DashboardView';
-import { BackArrowButton, DoctorLogoMark, GlassCard } from './components/IosUI';
+import {
+  BackArrowButton,
+  DashboardSkeleton,
+  DoctorLogoMark,
+  GlassCard,
+  PageSkeleton,
+} from './components/IosUI';
 import { LoginView } from './components/LoginView';
 import { NewPatientModal } from './components/NewPatientModal';
 import { PatientsDirectoryView } from './components/PatientsDirectoryView';
@@ -436,13 +442,7 @@ export function App() {
             </div>
           )}
 
-          <Suspense
-            fallback={
-              <GlassCard className="p-10 text-center text-xs text-[#68666b]">
-                در حال بارگذاری صفحه...
-              </GlassCard>
-            }
-          >
+          <Suspense fallback={<PageSkeleton />}>
             <div key={routeTransitionKey} className="lg-page-enter">
               <Routes>
               <Route path="/" element={<Navigate to={defaultAllowedPath} replace />} />
@@ -465,9 +465,11 @@ export function App() {
                         navigate('/patients');
                       }}
                     />
+                  ) : dataLoading ? (
+                    <DashboardSkeleton />
                   ) : (
                     <GlassCard className="p-12 text-center text-xs text-[#68666b]">
-                      {dataLoading ? 'در حال دریافت اطلاعات کلینیک...' : 'اطلاعاتی یافت نشد'}
+                      اطلاعاتی یافت نشد
                     </GlassCard>
                   )
                 }

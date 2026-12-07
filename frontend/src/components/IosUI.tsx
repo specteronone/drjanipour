@@ -364,6 +364,89 @@ export function GlassCard({
   return <div className={`${cls} ${className}`}>{children}</div>;
 }
 
+/** Reserved-space Skeleton Loaders to prevent layout shift (CLS) while fetching data. */
+export function DashboardSkeleton() {
+  return (
+    <div className="space-y-4 sm:space-y-6 animate-pulse">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="lux-card rounded-[24px] p-4 sm:p-5 h-[96px] sm:h-[104px] flex items-center justify-between">
+            <div className="space-y-2.5 flex-1">
+              <div className="h-3 w-24 rounded-full bg-white/[0.08]" />
+              <div className="h-7 w-12 rounded-lg bg-white/[0.12]" />
+            </div>
+            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-2xl bg-white/[0.08]" />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5">
+        <div className="lg:col-span-6 lux-card rounded-[24px] h-[330px] p-5 space-y-4">
+          <div className="h-4 w-44 rounded-full bg-white/[0.1]" />
+          <div className="space-y-3 pt-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-12 rounded-2xl bg-white/[0.05]" />
+            ))}
+          </div>
+        </div>
+        <div className="lg:col-span-6 lux-card rounded-[24px] h-[330px] p-5 space-y-4">
+          <div className="h-4 w-36 rounded-full bg-white/[0.1]" />
+          <div className="space-y-4 pt-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="space-y-2">
+                <div className="h-3 w-28 rounded-full bg-white/[0.08]" />
+                <div className="h-2.5 w-full rounded-full bg-white/[0.06]" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PageSkeleton() {
+  return (
+    <div className="space-y-5 animate-pulse">
+      <div className="flex items-center justify-between">
+        <div className="h-8 w-40 rounded-xl bg-white/[0.1]" />
+        <div className="h-10 w-28 rounded-full bg-white/[0.1]" />
+      </div>
+      <div className="lux-card rounded-[22px] h-[68px]" />
+      <div className="lux-card rounded-[24px] min-h-[458px] p-5 space-y-3">
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <div key={i} className="h-[48px] rounded-2xl bg-white/[0.05]" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function PatientDetailSkeleton() {
+  return (
+    <div className="space-y-5 animate-pulse">
+      <div className="space-y-3">
+        <div className="lux-gold-panel rounded-[24px] h-[76px] sm:h-[88px] px-4 sm:px-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-white/[0.1]" />
+            <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl bg-white/[0.12]" />
+            <div className="h-6 w-36 rounded-xl bg-white/[0.12]" />
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="h-9 w-24 rounded-full bg-white/[0.1]" />
+            <div className="h-9 w-9 rounded-full bg-white/[0.1]" />
+          </div>
+        </div>
+        <div className="lux-liquid-glass rounded-[22px] h-[54px]" />
+      </div>
+      <div className="lux-card rounded-[24px] min-h-[380px] p-6 space-y-4">
+        <div className="h-5 w-48 rounded-lg bg-white/[0.1]" />
+        <div className="h-28 rounded-2xl bg-white/[0.05]" />
+        <div className="h-28 rounded-2xl bg-white/[0.05]" />
+      </div>
+    </div>
+  );
+}
+
 export function ThemeDropletToggle({
   theme,
   onChange,

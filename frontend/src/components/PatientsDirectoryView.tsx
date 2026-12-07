@@ -321,9 +321,9 @@ export function PatientsDirectoryView({
       </GlassCard>
 
       {/* Centered Fixed-Width Patient Directory Table matching Visits & Surgeries */}
-      <GlassCard className="overflow-hidden">
+      <GlassCard className="overflow-hidden flex flex-col justify-between min-h-[458px]">
         {patients.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
+          <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-3">
             <p className="text-xs text-[#98989d]">پرونده‌ای با این مشخصات یافت نشد.</p>
             <button
               type="button"
@@ -360,30 +360,30 @@ export function PatientsDirectoryView({
                   <tr
                     key={patient.id}
                     onClick={() => onSelectPatient(patient)}
-                    className="hover:bg-white/[0.04] transition-colors cursor-pointer"
+                    className="h-[52px] hover:bg-white/[0.04] transition-colors cursor-pointer"
                   >
-                    <td className="py-2.5 px-3 text-center align-middle font-bold text-[#f5f5f7]">
+                    <td className="py-2 px-3 text-center align-middle font-bold text-[#f5f5f7]">
                       <div className="truncate">
                         {patient.first_name} {patient.last_name}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
                       <span dir="ltr" className="inline-block">
                         {patient.phone ? toPersianDigits(patient.phone) : '—'}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
                       <span dir="ltr" className="inline-block">
                         {patient.national_code ? toPersianDigits(patient.national_code) : '—'}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-center align-middle text-[#f5f5f7] font-semibold tabular-nums whitespace-nowrap">
+                    <td className="py-2 px-3 text-center align-middle text-[#f5f5f7] font-semibold tabular-nums whitespace-nowrap">
                       {patient.surgery_date ? formatPersianDate(patient.surgery_date) : '—'}
                     </td>
-                    <td className="py-2.5 px-3 text-center align-middle whitespace-nowrap">
+                    <td className="py-2 px-3 text-center align-middle whitespace-nowrap">
                       <PatientStatusMenuPill patient={patient} onUpdated={onRefresh} />
                     </td>
-                    <td className="py-2.5 px-3 text-center align-middle whitespace-nowrap">
+                    <td className="py-2 px-3 text-center align-middle whitespace-nowrap">
                       <TableRowActions
                         editLabel="ویرایش مشخصات بیمار"
                         deleteLabel="حذف پرونده بیمار"

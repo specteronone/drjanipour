@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { clinicApi } from '../lib/api';
 import type { ClinicTemplate, Patient, User } from '../types/clinic';
-import { GlassCard } from './IosUI';
+import { GlassCard, PatientDetailSkeleton } from './IosUI';
 import { DemographicsTab } from './patient/DemographicsTab';
 import { DocumentsTab } from './patient/DocumentsTab';
 import { MedicalHistoryTab } from './patient/MedicalHistoryTab';
@@ -100,11 +100,7 @@ export function PatientDetailView({
   };
 
   if ((loading && (!patient || patient.id !== patientId)) || !patient) {
-    return (
-      <GlassCard className="p-12 text-center text-sm text-[#98989d]">
-        در حال بارگذاری پرونده...
-      </GlassCard>
-    );
+    return <PatientDetailSkeleton />;
   }
 
   const activeTab: DetailTab =

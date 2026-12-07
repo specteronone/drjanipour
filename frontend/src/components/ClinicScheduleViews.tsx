@@ -526,9 +526,9 @@ export function VisitsSectionView({
       />
 
       {viewMode === 'day' && (
-        <GlassCard className="overflow-hidden">
+        <GlassCard className="overflow-hidden flex flex-col justify-between min-h-[458px]">
           {dayEntries.length === 0 ? (
-            <div className="p-10 text-center space-y-3">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
               <p className="text-xs text-[#98989d]">در این تاریخ ویزیتی ثبت نشده است.</p>
               <button
                 type="button"
@@ -565,7 +565,7 @@ export function VisitsSectionView({
                     <tr
                       key={entry.key}
                       onClick={() => onSelectPatient(entry.patient)}
-                      className="hover:bg-white/[0.04] transition-colors cursor-pointer"
+                      className="h-[52px] hover:bg-white/[0.04] transition-colors cursor-pointer"
                     >
                       <td className="py-4 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
                         {toPersianDigits((safeVisitPage - 1) * visitPageSize + idx + 1)}
@@ -857,9 +857,9 @@ export function SurgeriesSectionView({
       />
 
       {viewMode === 'day' && (
-        <GlassCard className="overflow-hidden">
+        <GlassCard className="overflow-hidden flex flex-col justify-between min-h-[458px]">
           {daySurgeries.length === 0 ? (
-            <div className="p-10 text-center space-y-3">
+            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
               <p className="text-xs text-[#98989d]">در این تاریخ عملی ثبت نشده است.</p>
               <button
                 type="button"
@@ -904,7 +904,7 @@ export function SurgeriesSectionView({
                       <tr
                         key={patient.id}
                         onClick={() => onSelectPatient(patient)}
-                        className="hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        className="h-[52px] hover:bg-white/[0.04] transition-colors cursor-pointer"
                       >
                         <td className="py-4 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
                           {toPersianDigits((safeSurgeryPage - 1) * surgeryPageSize + idx + 1)}
