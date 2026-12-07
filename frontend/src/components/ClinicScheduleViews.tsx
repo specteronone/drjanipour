@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   CalendarClock,
@@ -405,8 +405,8 @@ export function VisitsSectionView({
 
   const dayEntries = visitEntries.filter((entry) => entry.visit_date === selectedDate);
   const [visitPage, setVisitPage] = useState(1);
-  const visitTableRef = useRef<HTMLDivElement>(null);
-  const visitPageSize = useAutoPageSize(visitTableRef, 52, 42, 6);
+  const [visitTableEl, setVisitTableEl] = useState<HTMLDivElement | null>(null);
+  const visitPageSize = useAutoPageSize(visitTableEl, 52, 42, 6);
 
   useEffect(() => {
     setVisitPage(1);
@@ -544,7 +544,7 @@ export function VisitsSectionView({
               </button>
             </div>
           ) : (
-            <div ref={visitTableRef} className="flex-1 min-h-0 overflow-auto">
+            <div ref={setVisitTableEl} className="flex-1 min-h-0 overflow-auto">
               <table className="w-full min-w-[640px] lg:min-w-0 table-fixed text-center border-collapse">
                 <colgroup>
                   <col className="w-[7%]" />
@@ -754,8 +754,8 @@ export function SurgeriesSectionView({
     .sort((a, b) => (a.surgery_time ?? '').localeCompare(b.surgery_time ?? ''));
 
   const [surgeryPage, setSurgeryPage] = useState(1);
-  const surgeryTableRef = useRef<HTMLDivElement>(null);
-  const surgeryPageSize = useAutoPageSize(surgeryTableRef, 52, 42, 6);
+  const [surgeryTableEl, setSurgeryTableEl] = useState<HTMLDivElement | null>(null);
+  const surgeryPageSize = useAutoPageSize(surgeryTableEl, 52, 42, 6);
 
   useEffect(() => {
     setSurgeryPage(1);
@@ -878,7 +878,7 @@ export function SurgeriesSectionView({
               </button>
             </div>
           ) : (
-            <div ref={surgeryTableRef} className="flex-1 min-h-0 overflow-auto">
+            <div ref={setSurgeryTableEl} className="flex-1 min-h-0 overflow-auto">
               <table className="w-full min-w-[760px] lg:min-w-0 table-fixed text-center border-collapse">
                 <colgroup>
                   <col className="w-[6%]" />

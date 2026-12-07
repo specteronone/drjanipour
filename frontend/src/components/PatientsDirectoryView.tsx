@@ -173,8 +173,8 @@ export function PatientsDirectoryView({
   onRefresh: () => Promise<void>;
 }) {
   const [page, setPage] = useState(1);
-  const tableContainerRef = useRef<HTMLDivElement>(null);
-  const pageSize = useAutoPageSize(tableContainerRef, 52, 42, 6);
+  const [tableContainerEl, setTableContainerEl] = useState<HTMLDivElement | null>(null);
+  const pageSize = useAutoPageSize(tableContainerEl, 52, 42, 6);
 
   useEffect(() => {
     setPage(1);
@@ -341,7 +341,7 @@ export function PatientsDirectoryView({
             </button>
           </div>
         ) : (
-          <div ref={tableContainerRef} className="flex-1 min-h-0 overflow-auto">
+          <div ref={setTableContainerEl} className="flex-1 min-h-0 overflow-auto">
             <table className="w-full min-w-[780px] table-fixed text-center border-collapse">
               <colgroup>
                 <col className="w-[21%]" />
