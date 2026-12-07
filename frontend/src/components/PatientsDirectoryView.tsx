@@ -172,7 +172,7 @@ export function PatientsDirectoryView({
   onRefresh: () => Promise<void>;
 }) {
   const [page, setPage] = useState(1);
-  const pageSize = 7;
+  const pageSize = 6;
 
   useEffect(() => {
     setPage(1);
@@ -321,9 +321,9 @@ export function PatientsDirectoryView({
       </GlassCard>
 
       {/* Centered Fixed-Width Patient Directory Table matching Visits & Surgeries */}
-      <GlassCard className="overflow-hidden flex flex-col justify-between min-h-[458px]">
+      <GlassCard className="overflow-hidden">
         {patients.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-3">
+          <div className="flex flex-col items-center justify-center p-12 text-center space-y-3">
             <p className="text-xs text-[#98989d]">پرونده‌ای با این مشخصات یافت نشد.</p>
             <button
               type="button"

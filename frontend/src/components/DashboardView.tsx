@@ -93,12 +93,12 @@ export function DashboardView({
           className="lux-card rounded-[20px] sm:rounded-[24px] p-3 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 text-right hover:bg-white/[0.06] transition-all cursor-pointer"
         >
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-semibold text-[#98989d] truncate">کل پرونده‌ها</p>
-            <p className="text-2xl sm:text-3xl font-black text-[#f5f5f7] mt-1 tabular-nums">
+            <p className="text-[10.5px] sm:text-xs font-semibold text-[#98989d] truncate">کل پرونده‌ها</p>
+            <p className="text-xl sm:text-3xl font-black text-[#f5f5f7] mt-0.5 sm:mt-1 tabular-nums">
               {toPersianDigits(data.summary.total_patients)}
             </p>
           </div>
-          <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl lux-active-pill">
+          <span className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl lux-active-pill">
             <Users className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
           </span>
         </button>
@@ -106,15 +106,15 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('/visits')}
-          className="lux-card rounded-[24px] p-4 sm:p-5 flex items-center justify-between gap-3 text-right hover:bg-white/[0.06] transition-all cursor-pointer"
+          className="lux-card rounded-[20px] sm:rounded-[24px] p-3 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 text-right hover:bg-white/[0.06] transition-all cursor-pointer"
         >
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-semibold text-[#98989d] truncate">ویزیت‌های امروز</p>
-            <p className="text-2xl sm:text-3xl font-black text-[#f5f5f7] mt-1 tabular-nums">
+            <p className="text-[10.5px] sm:text-xs font-semibold text-[#98989d] truncate">ویزیت‌های امروز</p>
+            <p className="text-xl sm:text-3xl font-black text-[#f5f5f7] mt-0.5 sm:mt-1 tabular-nums">
               {toPersianDigits(data.summary.today_visits_count)}
             </p>
           </div>
-          <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0a84ff]/15 border border-[#0a84ff]/35 text-[#64b5ff]">
+          <span className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-[#0a84ff]/15 border border-[#0a84ff]/35 text-[#64b5ff]">
             <Stethoscope className="h-4 w-4 sm:h-5 sm:w-5" />
           </span>
         </button>
@@ -122,15 +122,15 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('/surgeries')}
-          className="lux-card rounded-[24px] p-4 sm:p-5 flex items-center justify-between gap-3 text-right hover:bg-white/[0.06] transition-all cursor-pointer"
+          className="lux-card rounded-[20px] sm:rounded-[24px] p-3 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 text-right hover:bg-white/[0.06] transition-all cursor-pointer"
         >
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-semibold text-[#98989d] truncate">عمل‌های ۱۴ روزه</p>
-            <p className="text-2xl sm:text-3xl font-black text-[#f5f5f7] mt-1 tabular-nums">
+            <p className="text-[10.5px] sm:text-xs font-semibold text-[#98989d] truncate">عمل‌های ۱۴ روزه</p>
+            <p className="text-xl sm:text-3xl font-black text-[#f5f5f7] mt-0.5 sm:mt-1 tabular-nums">
               {toPersianDigits(data.summary.upcoming_surgeries_count)}
             </p>
           </div>
-          <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0a84ff]/15 border border-[#0a84ff]/35 text-[#64b5ff]">
+          <span className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-[#0a84ff]/15 border border-[#0a84ff]/35 text-[#64b5ff]">
             <CalendarClock className="h-4 w-4 sm:h-5 sm:w-5" />
           </span>
         </button>
@@ -144,12 +144,12 @@ export function DashboardView({
               onNavigate('/patients');
             }
           }}
-          className="lux-card rounded-[24px] p-4 sm:p-5 flex items-center justify-between gap-3 text-right hover:bg-white/[0.06] transition-all cursor-pointer"
+          className="lux-card rounded-[20px] sm:rounded-[24px] p-3 sm:p-5 flex items-center justify-between gap-2 sm:gap-3 text-right hover:bg-white/[0.06] transition-all cursor-pointer"
         >
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs font-semibold text-[#98989d] truncate">چک‌لیست ۱۰ روز آینده</p>
+            <p className="text-[10.5px] sm:text-xs font-semibold text-[#98989d] truncate">چک‌لیست ۱۰ روز</p>
             <p
-              className={`text-2xl sm:text-3xl font-black mt-1 tabular-nums ${
+              className={`text-xl sm:text-3xl font-black mt-0.5 sm:mt-1 tabular-nums ${
                 checklistCount > 0 ? 'text-[#ff6961]' : 'text-[#f5f5f7]'
               }`}
             >
@@ -157,7 +157,7 @@ export function DashboardView({
             </p>
           </div>
           <span
-            className={`flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl ${
+            className={`flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl ${
               checklistCount > 0
                 ? 'bg-[#ff453a]/15 border border-[#ff453a]/35 text-[#ff6961]'
                 : 'bg-[#0a84ff]/15 border border-[#0a84ff]/35 text-[#64b5ff]'
@@ -168,9 +168,9 @@ export function DashboardView({
         </button>
       </div>
 
-      {/* Balanced Equal-Height 2-Column Summary Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
-        <GlassCard className="lg:col-span-6 h-full flex flex-col overflow-hidden">
+      {/* Balanced 2-Column Summary Panels */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-start">
+        <GlassCard className="lg:col-span-6 flex flex-col overflow-hidden">
           <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4 text-[#0a84ff]" />
@@ -188,7 +188,7 @@ export function DashboardView({
               چک‌لیست پیش از عمل برای ۱۰ روز آینده کامل است.
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.08] max-h-[250px] lg:max-h-[280px] overflow-y-auto">
+            <div className="divide-y divide-white/[0.08] max-h-[175px] sm:max-h-[240px] lg:max-h-[280px] overflow-y-auto">
               {checklistItems.map((item) => (
                 <button
                   key={item.key}
@@ -214,7 +214,7 @@ export function DashboardView({
           )}
         </GlassCard>
 
-        <GlassCard className="lg:col-span-6 h-full flex flex-col justify-between p-4 sm:p-5 space-y-3 sm:space-y-4">
+        <GlassCard className="lg:col-span-6 flex flex-col p-4 sm:p-5 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-[#f5f5f7]">توزیع وضعیت پرونده‌ها</h2>
             <button

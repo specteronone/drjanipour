@@ -404,7 +404,7 @@ export function VisitsSectionView({
 
   const dayEntries = visitEntries.filter((entry) => entry.visit_date === selectedDate);
   const [visitPage, setVisitPage] = useState(1);
-  const visitPageSize = 7;
+  const visitPageSize = 6;
 
   useEffect(() => {
     setVisitPage(1);
@@ -526,9 +526,9 @@ export function VisitsSectionView({
       />
 
       {viewMode === 'day' && (
-        <GlassCard className="overflow-hidden flex flex-col justify-between min-h-[458px]">
+        <GlassCard className="overflow-hidden">
           {dayEntries.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
+            <div className="flex flex-col items-center justify-center p-10 text-center space-y-3">
               <p className="text-xs text-[#98989d]">در این تاریخ ویزیتی ثبت نشده است.</p>
               <button
                 type="button"
@@ -750,7 +750,7 @@ export function SurgeriesSectionView({
     .sort((a, b) => (a.surgery_time ?? '').localeCompare(b.surgery_time ?? ''));
 
   const [surgeryPage, setSurgeryPage] = useState(1);
-  const surgeryPageSize = 7;
+  const surgeryPageSize = 6;
 
   useEffect(() => {
     setSurgeryPage(1);
@@ -857,9 +857,9 @@ export function SurgeriesSectionView({
       />
 
       {viewMode === 'day' && (
-        <GlassCard className="overflow-hidden flex flex-col justify-between min-h-[458px]">
+        <GlassCard className="overflow-hidden">
           {daySurgeries.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3">
+            <div className="flex flex-col items-center justify-center p-10 text-center space-y-3">
               <p className="text-xs text-[#98989d]">در این تاریخ عملی ثبت نشده است.</p>
               <button
                 type="button"
