@@ -246,6 +246,10 @@
     text-align: right;
   }
 
+  .ios-input.text-left::placeholder {
+    text-align: left;
+  }
+
   .ios-input:focus {
     outline: none;
     background: rgba(255, 255, 255, 0.11);

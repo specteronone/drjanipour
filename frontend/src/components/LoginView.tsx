@@ -30,7 +30,7 @@ export function LoginView({ onSuccess }: { onSuccess: (user: User) => void }) {
       <div className="w-full max-w-md lux-liquid-glass rounded-[34px] p-6 sm:p-9 space-y-6">
         <div className="text-center space-y-3">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl lux-active-pill">
-            <DoctorLogoMark className="h-10 w-10 text-white" />
+            <DoctorLogoMark className="h-13 w-13 text-white" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#f5f5f7]">
