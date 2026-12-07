@@ -168,9 +168,52 @@ export function DashboardView({
         </button>
       </div>
 
-      {/* Balanced 2-Column Summary Panels */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 grid-rows-[minmax(160px,1fr)_auto] lg:grid-cols-12 lg:grid-rows-1 gap-3 sm:gap-5">
-        <GlassCard className="lg:col-span-6 h-full min-h-0 flex flex-col overflow-hidden">
+      {/* Status Distribution Strip (Top) + Full-Width Pre-Op Checklist (Bottom) */}
+      <div className="flex-1 min-h-0 flex flex-col gap-3 sm:gap-4">
+        <GlassCard className="shrink-0 p-3.5 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs sm:text-sm font-extrabold text-[#f5f5f7]">توزیع وضعیت پرونده‌ها</h2>
+            <button
+              type="button"
+              onClick={() => onStatusFilter('')}
+              className="text-xs font-bold text-[#0a84ff] hover:text-[#64b5ff] transition-colors cursor-pointer"
+            >
+              همه پرونده‌ها
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-6">
+            {statusRows.map((row) => {
+              const pct = Math.round((row.count / totalPatients) * 100);
+              return (
+                <button
+                  key={row.key}
+                  type="button"
+                  onClick={() => onStatusFilter(row.key)}
+                  className="w-full text-right space-y-1.5 group cursor-pointer"
+                >
+                  <div className="flex items-center justify-between text-xs gap-2">
+                    <span className="inline-flex items-center gap-2 font-bold text-[#f5f5f7] group-hover:text-[#64b5ff] transition-colors truncate">
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${row.dotClass}`} />
+                      {row.label}
+                    </span>
+                    <span className="font-bold text-[#98989d] tabular-nums shrink-0">
+                      {toPersianDigits(row.count)} پرونده ({toPersianDigits(pct)}٪)
+                    </span>
+                  </div>
+                  <div className="ios-progress-track">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${row.barClass}`}
+                      style={{ width: `${Math.max(row.count > 0 ? 6 : 0, pct)}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </GlassCard>
+
+        <GlassCard className="flex-1 min-h-[160px] flex flex-col overflow-hidden">
           <div className="shrink-0 px-4 sm:px-5 py-3 sm:py-4 border-b border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4 text-[#0a84ff]" />
@@ -194,7 +237,7 @@ export function DashboardView({
                   key={item.key}
                   type="button"
                   onClick={() => onSelectPatient(item.patient, item.tab)}
-                  className="w-full flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-white/[0.05] text-right transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3 hover:bg-white/[0.05] text-right transition-colors cursor-pointer"
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#f5f5f7] truncate">
@@ -212,49 +255,6 @@ export function DashboardView({
               ))}
             </div>
           )}
-        </GlassCard>
-
-        <GlassCard className="lg:col-span-6 lg:h-full min-h-0 flex flex-col p-4 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-[#f5f5f7]">توزیع وضعیت پرونده‌ها</h2>
-            <button
-              type="button"
-              onClick={() => onStatusFilter('')}
-              className="text-xs font-bold text-[#0a84ff] hover:text-[#64b5ff] transition-colors cursor-pointer"
-            >
-              همه پرونده‌ها
-            </button>
-          </div>
-
-          <div className="space-y-3.5">
-            {statusRows.map((row) => {
-              const pct = Math.round((row.count / totalPatients) * 100);
-              return (
-                <button
-                  key={row.key}
-                  type="button"
-                  onClick={() => onStatusFilter(row.key)}
-                  className="w-full text-right space-y-1.5 group cursor-pointer"
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-2 font-bold text-[#f5f5f7] group-hover:text-[#64b5ff] transition-colors">
-                      <span className={`h-2 w-2 rounded-full ${row.dotClass}`} />
-                      {row.label}
-                    </span>
-                    <span className="font-bold text-[#98989d] tabular-nums">
-                      {toPersianDigits(row.count)} پرونده ({toPersianDigits(pct)}٪)
-                    </span>
-                  </div>
-                  <div className="ios-progress-track">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${row.barClass}`}
-                      style={{ width: `${Math.max(row.count > 0 ? 6 : 0, pct)}%` }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
         </GlassCard>
       </div>
     </div>
