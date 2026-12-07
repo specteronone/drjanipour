@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drjanipour-pwa-v5';
+const CACHE_NAME = 'drjanipour-pwa-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -32,8 +32,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API calls, storage uploads, or installer
+  // Never cache API calls, storage uploads, installer, or HTML navigations
   if (
+    request.mode === 'navigate' ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/storage/') ||
     url.pathname === '/install.php'
@@ -41,7 +42,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for hashed Vite assets and icons
+  // Cache-first only for hashed Vite assets and icons
   if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
     event.respondWith(
       caches.match(request).then(
@@ -55,22 +56,6 @@ self.addEventListener('fetch', (event) => {
             return res;
           })
       )
-    );
-    return;
-  }
-
-  // Network-first for HTML navigation so app updates arrive immediately
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/')))
     );
   }
 });
