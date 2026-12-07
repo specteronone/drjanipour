@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { SurgeriesSectionView, VisitsSectionView } from './components/ClinicScheduleViews';
 import { DashboardView } from './components/DashboardView';
-import { BackArrowButton, GlassCard } from './components/IosUI';
+import { BackArrowButton, DoctorLogoMark, GlassCard } from './components/IosUI';
 import { LoginView } from './components/LoginView';
 import { NewPatientModal } from './components/NewPatientModal';
 import { PatientsDirectoryView } from './components/PatientsDirectoryView';
@@ -262,7 +262,7 @@ export function App() {
           className="w-full flex items-center gap-3 text-right cursor-pointer group"
         >
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl lux-active-pill group-hover:scale-105 transition-transform">
-            <Stethoscope className="h-5 w-5 text-white" />
+            <DoctorLogoMark className="h-7 w-7 text-white" />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-black tracking-tight text-[#f5f5f7] truncate">
@@ -364,7 +364,7 @@ export function App() {
           className="flex items-center gap-2.5 min-w-0 text-right cursor-pointer"
         >
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full lux-active-pill">
-            <Stethoscope className="h-4 w-4 text-white" />
+            <DoctorLogoMark className="h-5 w-5 text-white" />
           </span>
           <div className="min-w-0">
             <p className="text-xs font-black text-[#f5f5f7] truncate">کلینیک دکتر جانی‌پور</p>

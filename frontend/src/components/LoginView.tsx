@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Lock, Sparkles, Stethoscope, User as UserIcon } from 'lucide-react';
+import { Lock, Sparkles, User as UserIcon } from 'lucide-react';
 import { clinicApi, setStoredToken } from '../lib/api';
 import type { User } from '../types/clinic';
+import { DoctorLogoMark } from './IosUI';
 
 export function LoginView({ onSuccess }: { onSuccess: (user: User) => void }) {
   const [username, setUsername] = useState('');
@@ -25,11 +26,11 @@ export function LoginView({ onSuccess }: { onSuccess: (user: User) => void }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md lux-liquid-glass rounded-[34px] p-7 sm:p-10 space-y-7">
+    <div className="h-[100dvh] overflow-hidden flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md lux-liquid-glass rounded-[34px] p-6 sm:p-9 space-y-6">
         <div className="text-center space-y-3">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl lux-active-pill">
-            <Stethoscope className="h-8 w-8 text-white" />
+            <DoctorLogoMark className="h-10 w-10 text-white" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#f5f5f7]">
