@@ -172,7 +172,7 @@ export function PatientsDirectoryView({
   onRefresh: () => Promise<void>;
 }) {
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const pageSize = 7;
 
   useEffect(() => {
     setPage(1);
@@ -362,28 +362,28 @@ export function PatientsDirectoryView({
                     onClick={() => onSelectPatient(patient)}
                     className="hover:bg-white/[0.04] transition-colors cursor-pointer"
                   >
-                    <td className="py-4 px-3 text-center align-middle font-bold text-[#f5f5f7]">
+                    <td className="py-2.5 px-3 text-center align-middle font-bold text-[#f5f5f7]">
                       <div className="truncate">
                         {patient.first_name} {patient.last_name}
                       </div>
                     </td>
-                    <td className="py-4 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
                       <span dir="ltr" className="inline-block">
                         {patient.phone ? toPersianDigits(patient.phone) : '—'}
                       </span>
                     </td>
-                    <td className="py-4 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
                       <span dir="ltr" className="inline-block">
                         {patient.national_code ? toPersianDigits(patient.national_code) : '—'}
                       </span>
                     </td>
-                    <td className="py-4 px-3 text-center align-middle text-[#f5f5f7] font-semibold tabular-nums whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center align-middle text-[#f5f5f7] font-semibold tabular-nums whitespace-nowrap">
                       {patient.surgery_date ? formatPersianDate(patient.surgery_date) : '—'}
                     </td>
-                    <td className="py-4 px-3 text-center align-middle whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center align-middle whitespace-nowrap">
                       <PatientStatusMenuPill patient={patient} onUpdated={onRefresh} />
                     </td>
-                    <td className="py-4 px-3 text-center align-middle whitespace-nowrap">
+                    <td className="py-2.5 px-3 text-center align-middle whitespace-nowrap">
                       <TableRowActions
                         editLabel="ویرایش مشخصات بیمار"
                         deleteLabel="حذف پرونده بیمار"

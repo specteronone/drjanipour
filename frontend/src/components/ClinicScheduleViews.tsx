@@ -404,7 +404,7 @@ export function VisitsSectionView({
 
   const dayEntries = visitEntries.filter((entry) => entry.visit_date === selectedDate);
   const [visitPage, setVisitPage] = useState(1);
-  const visitPageSize = 10;
+  const visitPageSize = 7;
 
   useEffect(() => {
     setVisitPage(1);
@@ -750,7 +750,7 @@ export function SurgeriesSectionView({
     .sort((a, b) => (a.surgery_time ?? '').localeCompare(b.surgery_time ?? ''));
 
   const [surgeryPage, setSurgeryPage] = useState(1);
-  const surgeryPageSize = 10;
+  const surgeryPageSize = 7;
 
   useEffect(() => {
     setSurgeryPage(1);
