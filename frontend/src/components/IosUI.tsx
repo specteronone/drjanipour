@@ -667,9 +667,17 @@ export function useAutoPageSize(
     if (!el) return;
 
     const compute = () => {
-      const available = el.clientHeight - headerHeight;
+      const theadEl = el.querySelector('thead');
+      const measuredHeader = theadEl ? Math.ceil(theadEl.getBoundingClientRect().height) : 0;
+      const effectiveHeader = Math.max(headerHeight, measuredHeader);
+
+      const firstRow = el.querySelector('tbody tr');
+      const measuredRow = firstRow ? Math.ceil(firstRow.getBoundingClientRect().height) : 0;
+      const effectiveRow = Math.max(rowHeight, measuredRow);
+
+      const available = el.clientHeight - effectiveHeader;
       if (available <= 0) return;
-      const next = Math.max(4, Math.floor(available / rowHeight));
+      const next = Math.max(4, Math.floor(available / effectiveRow));
       setPageSize((prev) => (prev === next ? prev : next));
     };
 

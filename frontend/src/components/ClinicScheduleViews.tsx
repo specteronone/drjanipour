@@ -135,7 +135,7 @@ function ScheduleHeaderAndControls({
         <button
           type="button"
           onClick={onOpenModal}
-          className="clinic-btn-primary !h-9 !min-h-[36px] sm:!h-[42px] !px-2.5 sm:!px-5 !text-[11px] sm:!text-xs shrink-0 justify-self-end"
+          className="clinic-btn-primary !h-9 !min-h-[36px] sm:!h-[42px] min-w-[104px] sm:min-w-[132px] justify-center !px-3 sm:!px-5 !text-[11px] sm:!text-xs shrink-0 justify-self-end"
         >
           <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           <span>{actionLabel}</span>
@@ -514,7 +514,7 @@ export function VisitsSectionView({
         </div>
       )}
 
-      <div className="shrink-0">
+      <div className="shrink-0 flex flex-col gap-3 sm:gap-4">
         <ScheduleHeaderAndControls
           title="بخش ویزیت"
           actionLabel="ثبت ویزیت"
@@ -556,12 +556,12 @@ export function VisitsSectionView({
                 </colgroup>
                 <thead>
                   <tr className="border-b border-white/10 bg-white/[0.04] text-[11px] font-bold text-[#98989d]">
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">ردیف</th>
-                    <th className="py-3.5 px-3 text-center whitespace-nowrap">بیمار</th>
-                    <th className="py-3.5 px-3 text-center whitespace-nowrap">شماره تماس</th>
-                    <th className="py-3.5 px-3 text-center whitespace-nowrap">جلسه</th>
-                    <th className="py-3.5 px-3 text-center whitespace-nowrap">یادداشت</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">عملیات</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">ردیف</th>
+                    <th className="py-3 px-3 text-center whitespace-nowrap">بیمار</th>
+                    <th className="py-3 px-3 text-center whitespace-nowrap">شماره تماس</th>
+                    <th className="py-3 px-3 text-center whitespace-nowrap">جلسه</th>
+                    <th className="py-3 px-3 text-center whitespace-nowrap">یادداشت</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">عملیات</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.08] text-[13px]">
@@ -571,26 +571,26 @@ export function VisitsSectionView({
                       onClick={() => onSelectPatient(entry.patient)}
                       className="h-[52px] hover:bg-white/[0.04] transition-colors cursor-pointer"
                     >
-                      <td className="py-4 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
+                      <td className="py-2 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
                         {toPersianDigits((safeVisitPage - 1) * visitPageSize + idx + 1)}
                       </td>
-                      <td className="py-4 px-3 text-center align-middle font-bold text-[#f5f5f7]">
+                      <td className="py-2 px-3 text-center align-middle font-bold text-[#f5f5f7]">
                         <div className="truncate">
                           {entry.patient.first_name} {entry.patient.last_name}
                         </div>
                       </td>
-                      <td className="py-4 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
+                      <td className="py-2 px-3 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
                         <span dir="ltr" className="inline-block">
                           {entry.patient.phone ? toPersianDigits(entry.patient.phone) : '—'}
                         </span>
                       </td>
-                      <td className="py-4 px-3 text-center align-middle text-[#f5f5f7] font-semibold whitespace-nowrap">
+                      <td className="py-2 px-3 text-center align-middle text-[#f5f5f7] font-semibold whitespace-nowrap">
                         {entry.visit_number ? `ویزیت ${toPersianDigits(entry.visit_number)}` : 'ویزیت اول'}
                       </td>
-                      <td className="py-4 px-3 text-center align-middle text-[#98989d]">
+                      <td className="py-2 px-3 text-center align-middle text-[#98989d]">
                         <div className="truncate">{entry.notes ?? '—'}</div>
                       </td>
-                      <td className="py-4 px-2 text-center align-middle whitespace-nowrap">
+                      <td className="py-2 px-2 text-center align-middle whitespace-nowrap">
                         <TableRowActions
                           editLabel="ویرایش ویزیت"
                           deleteLabel="حذف ویزیت"
@@ -848,7 +848,7 @@ export function SurgeriesSectionView({
         </div>
       )}
 
-      <div className="shrink-0">
+      <div className="shrink-0 flex flex-col gap-3 sm:gap-4">
         <ScheduleHeaderAndControls
           title="بخش عمل"
           actionLabel="ثبت عمل"
@@ -893,15 +893,15 @@ export function SurgeriesSectionView({
                 </colgroup>
                 <thead>
                   <tr className="border-b border-white/10 bg-white/[0.04] text-[11px] font-bold text-[#98989d]">
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">ردیف</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">بیمار</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">شماره تماس</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">ساعت</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">کد ملی</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">نوع عمل</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">هزینه عمل</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">وضعیت</th>
-                    <th className="py-3.5 px-2 text-center whitespace-nowrap">عملیات</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">ردیف</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">بیمار</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">شماره تماس</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">ساعت</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">کد ملی</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">نوع عمل</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">هزینه عمل</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">وضعیت</th>
+                    <th className="py-3 px-2 text-center whitespace-nowrap">عملیات</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.08] text-[13px]">
@@ -913,36 +913,36 @@ export function SurgeriesSectionView({
                         onClick={() => onSelectPatient(patient)}
                         className="h-[52px] hover:bg-white/[0.04] transition-colors cursor-pointer"
                       >
-                        <td className="py-4 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
+                        <td className="py-2 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
                           {toPersianDigits((safeSurgeryPage - 1) * surgeryPageSize + idx + 1)}
                         </td>
-                        <td className="py-4 px-2 text-center align-middle font-bold text-[#f5f5f7]">
+                        <td className="py-2 px-2 text-center align-middle font-bold text-[#f5f5f7]">
                           <div className="truncate">
                             {patient.first_name} {patient.last_name}
                           </div>
                         </td>
-                        <td className="py-4 px-2 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
+                        <td className="py-2 px-2 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
                           <span dir="ltr" className="inline-block">
                             {patient.phone ? toPersianDigits(patient.phone) : '—'}
                           </span>
                         </td>
-                        <td className="py-4 px-2 text-center align-middle font-bold text-[#f5f5f7] tabular-nums whitespace-nowrap">
+                        <td className="py-2 px-2 text-center align-middle font-bold text-[#f5f5f7] tabular-nums whitespace-nowrap">
                           {patient.surgery_time ? toPersianDigits(patient.surgery_time) : '—'}
                         </td>
-                        <td className="py-4 px-2 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
+                        <td className="py-2 px-2 text-center align-middle text-[#d1d1d6] font-medium tabular-nums whitespace-nowrap">
                           <span dir="ltr" className="inline-block">
                             {patient.national_code ? toPersianDigits(patient.national_code) : '—'}
                           </span>
                         </td>
-                        <td className="py-4 px-2 text-center align-middle text-[#d1d1d6] whitespace-nowrap">
+                        <td className="py-2 px-2 text-center align-middle text-[#d1d1d6] whitespace-nowrap">
                           <div className="truncate">
                             {patient.surgery_type ? SURGERY_TYPE_LABELS[patient.surgery_type] : '—'}
                           </div>
                         </td>
-                        <td className="py-4 px-2 text-center align-middle text-[#64b5ff] font-semibold tabular-nums whitespace-nowrap">
+                        <td className="py-2 px-2 text-center align-middle text-[#64b5ff] font-semibold tabular-nums whitespace-nowrap">
                           <div className="truncate">{formatToman(patient.surgery_cost)}</div>
                         </td>
-                        <td className="py-4 px-2 text-center align-middle whitespace-nowrap">
+                        <td className="py-2 px-2 text-center align-middle whitespace-nowrap">
                           {days !== null ? (
                             <span
                               className={`inline-flex items-center justify-center rounded-full px-2.5 py-1 text-[11px] font-bold ${
@@ -963,7 +963,7 @@ export function SurgeriesSectionView({
                             <span className="text-[#98989d]">—</span>
                           )}
                         </td>
-                        <td className="py-4 px-2 text-center align-middle whitespace-nowrap">
+                        <td className="py-2 px-2 text-center align-middle whitespace-nowrap">
                           <TableRowActions
                             editLabel="ویرایش نوبت عمل"
                             deleteLabel="حذف نوبت عمل"

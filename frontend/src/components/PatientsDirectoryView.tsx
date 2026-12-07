@@ -269,8 +269,12 @@ export function PatientsDirectoryView({
           </h1>
         </div>
 
-        <button type="button" onClick={onNewPatient} className="clinic-btn-primary shrink-0">
-          <Plus className="h-4 w-4" />
+        <button
+          type="button"
+          onClick={onNewPatient}
+          className="clinic-btn-primary !h-9 !min-h-[36px] sm:!h-[42px] min-w-[104px] sm:min-w-[132px] justify-center !px-3 sm:!px-5 !text-[11px] sm:!text-xs shrink-0"
+        >
+          <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           <span>بیمار جدید</span>
         </button>
       </div>
