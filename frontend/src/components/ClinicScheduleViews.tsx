@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  GripVertical,
   List,
   Plus,
   RotateCcw,
@@ -33,6 +34,7 @@ import {
   ShamsiDateInput,
   TableRowActions,
   useAutoPageSize,
+  useDragReorder,
 } from './IosUI';
 
 interface CalendarDayItem {
@@ -403,7 +405,19 @@ export function VisitsSectionView({
     return map;
   }, [visitEntries]);
 
-  const dayEntries = visitEntries.filter((entry) => entry.visit_date === selectedDate);
+  const dayEntries = useMemo(
+    () => visitEntries.filter((entry) => entry.visit_date === selectedDate),
+    [visitEntries, selectedDate]
+  );
+  const getVisitKey = useCallback((entry: VisitEntry) => entry.key, []);
+  const {
+    orderedItems: orderedEntries,
+    draggingKey: visitDraggingKey,
+    dragOverKey: visitDragOverKey,
+    startDrag: startVisitDrag,
+    justDraggedRef: visitJustDraggedRef,
+  } = useDragReorder(dayEntries, getVisitKey, `clinic_visit_order:${selectedDate}`);
+
   const [visitPage, setVisitPage] = useState(1);
   const [visitTableEl, setVisitTableEl] = useState<HTMLDivElement | null>(null);
   const visitPageSize = useAutoPageSize(visitTableEl, 52, 42, 6);
@@ -412,9 +426,9 @@ export function VisitsSectionView({
     setVisitPage(1);
   }, [selectedDate, viewMode]);
 
-  const visitTotalPages = Math.max(1, Math.ceil(dayEntries.length / visitPageSize));
+  const visitTotalPages = Math.max(1, Math.ceil(orderedEntries.length / visitPageSize));
   const safeVisitPage = Math.min(visitPage, visitTotalPages);
-  const pagedEntries = dayEntries.slice(
+  const pagedEntries = orderedEntries.slice(
     (safeVisitPage - 1) * visitPageSize,
     safeVisitPage * visitPageSize
   );
@@ -568,11 +582,30 @@ export function VisitsSectionView({
                   {pagedEntries.map((entry, idx) => (
                     <tr
                       key={entry.key}
-                      onClick={() => onSelectPatient(entry.patient)}
-                      className="h-[52px] hover:bg-white/[0.04] transition-colors cursor-pointer"
+                      data-row-key={entry.key}
+                      onClick={() => {
+                        if (!visitJustDraggedRef.current) onSelectPatient(entry.patient);
+                      }}
+                      className={`h-[52px] transition-colors cursor-pointer ${
+                        visitDraggingKey === entry.key
+                          ? 'bg-[#0a84ff]/15 opacity-90'
+                          : visitDragOverKey === entry.key && visitDraggingKey
+                          ? 'border-t-2 border-t-[#0a84ff] bg-[#0a84ff]/10'
+                          : 'hover:bg-white/[0.04]'
+                      }`}
                     >
-                      <td className="py-2 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
-                        {toPersianDigits((safeVisitPage - 1) * visitPageSize + idx + 1)}
+                      <td
+                        className="py-2 px-1.5 text-center align-middle font-bold text-[#98989d] tabular-nums select-none"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span
+                          onPointerDown={startVisitDrag(entry.key)}
+                          title="کشیدن برای جابه‌جایی ترتیب"
+                          className="inline-flex items-center justify-center gap-0.5 touch-none cursor-grab active:cursor-grabbing rounded-lg px-1 py-1 hover:bg-white/10 transition-colors"
+                        >
+                          <GripVertical className="h-3.5 w-3.5 opacity-55 shrink-0" />
+                          <span>{toPersianDigits((safeVisitPage - 1) * visitPageSize + idx + 1)}</span>
+                        </span>
                       </td>
                       <td className="py-2 px-3 text-center align-middle font-bold text-[#f5f5f7]">
                         <div className="truncate">
@@ -749,9 +782,21 @@ export function SurgeriesSectionView({
     return map;
   }, [patients]);
 
-  const daySurgeries = patients
-    .filter((p) => p.surgery_date === selectedDate)
-    .sort((a, b) => (a.surgery_time ?? '').localeCompare(b.surgery_time ?? ''));
+  const daySurgeries = useMemo(
+    () =>
+      patients
+        .filter((p) => p.surgery_date === selectedDate)
+        .sort((a, b) => (a.surgery_time ?? '').localeCompare(b.surgery_time ?? '')),
+    [patients, selectedDate]
+  );
+  const getSurgeryKey = useCallback((p: Patient) => String(p.id), []);
+  const {
+    orderedItems: orderedSurgeries,
+    draggingKey: surgeryDraggingKey,
+    dragOverKey: surgeryDragOverKey,
+    startDrag: startSurgeryDrag,
+    justDraggedRef: surgeryJustDraggedRef,
+  } = useDragReorder(daySurgeries, getSurgeryKey, `clinic_surgery_order:${selectedDate}`);
 
   const [surgeryPage, setSurgeryPage] = useState(1);
   const [surgeryTableEl, setSurgeryTableEl] = useState<HTMLDivElement | null>(null);
@@ -761,9 +806,9 @@ export function SurgeriesSectionView({
     setSurgeryPage(1);
   }, [selectedDate, viewMode]);
 
-  const surgeryTotalPages = Math.max(1, Math.ceil(daySurgeries.length / surgeryPageSize));
+  const surgeryTotalPages = Math.max(1, Math.ceil(orderedSurgeries.length / surgeryPageSize));
   const safeSurgeryPage = Math.min(surgeryPage, surgeryTotalPages);
-  const pagedSurgeries = daySurgeries.slice(
+  const pagedSurgeries = orderedSurgeries.slice(
     (safeSurgeryPage - 1) * surgeryPageSize,
     safeSurgeryPage * surgeryPageSize
   );
@@ -907,14 +952,34 @@ export function SurgeriesSectionView({
                 <tbody className="divide-y divide-white/[0.08] text-[13px]">
                   {pagedSurgeries.map((patient, idx) => {
                     const days = daysUntil(patient.surgery_date);
+                    const rowKey = String(patient.id);
                     return (
                       <tr
                         key={patient.id}
-                        onClick={() => onSelectPatient(patient)}
-                        className="h-[52px] hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        data-row-key={rowKey}
+                        onClick={() => {
+                          if (!surgeryJustDraggedRef.current) onSelectPatient(patient);
+                        }}
+                        className={`h-[52px] transition-colors cursor-pointer ${
+                          surgeryDraggingKey === rowKey
+                            ? 'bg-[#0a84ff]/15 opacity-90'
+                            : surgeryDragOverKey === rowKey && surgeryDraggingKey
+                            ? 'border-t-2 border-t-[#0a84ff] bg-[#0a84ff]/10'
+                            : 'hover:bg-white/[0.04]'
+                        }`}
                       >
-                        <td className="py-2 px-2 text-center align-middle font-bold text-[#98989d] tabular-nums">
-                          {toPersianDigits((safeSurgeryPage - 1) * surgeryPageSize + idx + 1)}
+                        <td
+                          className="py-2 px-1.5 text-center align-middle font-bold text-[#98989d] tabular-nums select-none"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span
+                            onPointerDown={startSurgeryDrag(rowKey)}
+                            title="کشیدن برای جابه‌جایی ترتیب"
+                            className="inline-flex items-center justify-center gap-0.5 touch-none cursor-grab active:cursor-grabbing rounded-lg px-1 py-1 hover:bg-white/10 transition-colors"
+                          >
+                            <GripVertical className="h-3.5 w-3.5 opacity-55 shrink-0" />
+                            <span>{toPersianDigits((safeSurgeryPage - 1) * surgeryPageSize + idx + 1)}</span>
+                          </span>
                         </td>
                         <td className="py-2 px-2 text-center align-middle font-bold text-[#f5f5f7]">
                           <div className="truncate">

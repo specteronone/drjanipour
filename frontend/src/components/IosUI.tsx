@@ -690,6 +690,119 @@ export function useAutoPageSize(
   return pageSize;
 }
 
+/**
+ * Pointer-based drag-and-drop list reordering hook (works on both desktop mouse and iOS/mobile touch).
+ * Persists per-day/per-list key order in localStorage.
+ */
+export function useDragReorder<T>(
+  items: T[],
+  getKey: (item: T) => string,
+  storageKey: string,
+) {
+  const [savedOrder, setSavedOrder] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      setSavedOrder(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      setSavedOrder([]);
+    }
+  }, [storageKey]);
+
+  const orderedItems = useMemo(() => {
+    if (savedOrder.length === 0) return items;
+    const rank = new Map<string, number>();
+    savedOrder.forEach((k, idx) => rank.set(k, idx));
+    return [...items].sort((a, b) => {
+      const ra = rank.get(getKey(a));
+      const rb = rank.get(getKey(b));
+      if (ra !== undefined && rb !== undefined) return ra - rb;
+      if (ra !== undefined) return -1;
+      if (rb !== undefined) return 1;
+      return 0;
+    });
+  }, [items, savedOrder, getKey]);
+
+  const [draggingKey, setDraggingKey] = useState<string | null>(null);
+  const [dragOverKey, setDragOverKey] = useState<string | null>(null);
+  const dragOverRef = useRef<string | null>(null);
+  const justDraggedRef = useRef(false);
+
+  const commitReorder = (fromKey: string, toKey: string) => {
+    if (!fromKey || !toKey || fromKey === toKey) return;
+    const keys = orderedItems.map(getKey);
+    const fromIdx = keys.indexOf(fromKey);
+    const toIdx = keys.indexOf(toKey);
+    if (fromIdx === -1 || toIdx === -1) return;
+    const next = [...keys];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    setSavedOrder(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+  };
+
+  const startDrag = (key: string) => (e: React.PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    setDraggingKey(key);
+    setDragOverKey(key);
+    dragOverRef.current = key;
+    justDraggedRef.current = true;
+
+    const onMove = (ev: PointerEvent) => {
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const row = el?.closest('tr[data-row-key]') as HTMLElement | null;
+      const targetKey = row?.getAttribute('data-row-key');
+      if (targetKey && targetKey !== dragOverRef.current) {
+        dragOverRef.current = targetKey;
+        setDragOverKey(targetKey);
+      }
+    };
+
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      const targetKey = dragOverRef.current;
+      if (targetKey && targetKey !== key) {
+        commitReorder(key, targetKey);
+      }
+      setDraggingKey(null);
+      setDragOverKey(null);
+      dragOverRef.current = null;
+      window.setTimeout(() => {
+        justDraggedRef.current = false;
+      }, 120);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  };
+
+  return {
+    orderedItems,
+    draggingKey,
+    dragOverKey,
+    startDrag,
+    justDraggedRef,
+  };
+}
+
 /** Compact Liquid Glass pagination bar for tables and directories. */
 export function PaginationBar({
   page,
