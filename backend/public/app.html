@@ -13,10 +13,46 @@
     <link rel="shortcut icon" href="/favicon.ico?v=5" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=5" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=5" />
-    <script type="module" crossorigin src="/assets/index-B3Ka4azd.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CRaHcA_x.css">
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('clinic_theme');
+          var a = localStorage.getItem('clinic_accent');
+          document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-accent', a || 'gold');
+        } catch (e) {}
+      })();
+    </script>
+    <style>.boot-splash{color:#f5f5f7;background:#0e1015;justify-content:center;align-items:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;display:flex;position:fixed;inset:0;overflow:hidden}html[data-theme=light] .boot-splash{color:#1c1c1e;background:linear-gradient(160deg,#f7f3ea 0%,#f2ece0 50%,#ebe4d5 100%)}.boot-card{text-align:center;-webkit-backdrop-filter:blur(24px);background:#1c1e26c2;border:1px solid #ffffff29;border-radius:34px;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:320px;padding:36px 32px;display:flex;position:relative;box-shadow:0 24px 60px #00000073}html[data-theme=light] .boot-card{background:#ffffffc7;border-color:#ffffffe6;box-shadow:0 20px 50px #0f172a1a}.boot-crest{background:linear-gradient(145deg,#1c1f26,#0e1015);border:1px solid #d4af3773;border-radius:22px;justify-content:center;align-items:center;width:64px;height:64px;display:flex;box-shadow:0 10px 28px #d4af3738}.boot-title{letter-spacing:-.02em;margin:0;font-size:17px;font-weight:800}.boot-sub{color:#d4af37;margin:4px 0 0;font-size:11px;font-weight:600}html[data-theme=light] .boot-sub{color:#b3881d}.boot-track{background:#80808c38;border-radius:999px;width:100%;height:6px;margin-top:4px;position:relative;overflow:hidden}.boot-bar{inset-block:0;background:linear-gradient(90deg,#b3881d,#f0cf6e,#d4af37);border-radius:999px;width:50%;animation:1.3s cubic-bezier(.4,0,.2,1) infinite bootSlide;position:absolute;right:0}.boot-hint{opacity:.65;margin:8px 0 0;font-size:11px}@keyframes bootSlide{0%{transform:translate(120%)}to{transform:translate(-160%)}}</style>
+    <script type="module" crossorigin src="/assets/index-Dz_Pl8Nt.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-B7-0OlbR.css">
   </head>
   <body class="antialiased selection:bg-slate-900 selection:text-white">
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-splash" dir="rtl">
+        <div class="boot-card">
+          <div class="boot-crest">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="bootGold" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f7e29c"/>
+                  <stop offset="50%" stop-color="#d4af37"/>
+                  <stop offset="100%" stop-color="#9e7614"/>
+                </linearGradient>
+              </defs>
+              <path d="M13 46V18h5.2l8.6 15.2L35.4 18h5.2v28h-4.8V26.8l-7.2 12.6h-3.6l-7.2-12.6V46H13zm31 0V18h5v20.2c0 5-2.8 7.8-7.6 7.8-2.2 0-3.8-.5-5-1.3l1.7-3.9c.9.5 1.9.8 2.8.8 2 0 3.1-1.1 3.1-3.4V18z" fill="url(#bootGold)"/>
+            </svg>
+          </div>
+          <div>
+            <p class="boot-title">کلینیک دکتر جانی‌پور</p>
+            <p class="boot-sub">مدیریت تخصصی رینوپلاستی</p>
+          </div>
+          <div style="width:100%">
+            <div class="boot-track"><div class="boot-bar"></div></div>
+            <p class="boot-hint">در حال آماده‌سازی میز کار...</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </body>
 </html>
