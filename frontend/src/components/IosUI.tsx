@@ -364,40 +364,87 @@ export function GlassCard({
   return <div className={`${cls} ${className}`}>{children}</div>;
 }
 
+/** Apple Liquid Glass full-screen splash loader for initial boot / auth check. */
+export function BrandSplashLoader({
+  label = 'در حال آماده‌سازی میز کار...',
+}: {
+  label?: string;
+}) {
+  return (
+    <div className="h-[100dvh] w-full flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Subtle ambient accent halos */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-72 rounded-full bg-[#0a84ff]/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 h-64 w-64 rounded-full bg-[#5e5ce6]/12 blur-3xl"
+      />
+
+      <div className="relative lux-liquid-glass rounded-[34px] px-8 py-9 sm:px-12 sm:py-11 flex flex-col items-center text-center gap-5 max-w-[320px] w-full">
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="absolute -inset-2 rounded-[26px] bg-[#0a84ff]/20 blur-md animate-pulse"
+          />
+          <div className="relative flex h-16 w-16 items-center justify-center rounded-[22px] mj-brand-squircle shadow-lg">
+            <DoctorLogoMark className="h-12 w-12" />
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <h1 className="text-base sm:text-lg font-black tracking-tight text-[#f5f5f7]">
+            کلینیک دکتر جانی‌پور
+          </h1>
+          <p className="text-[11px] font-semibold text-[#64b5ff]">
+            مدیریت تخصصی رینوپلاستی
+          </p>
+        </div>
+
+        <div className="w-full space-y-2.5 pt-1">
+          <div className="h-1.5 w-full rounded-full bg-white/[0.1] overflow-hidden relative">
+            <div className="lg-shimmer-bar absolute inset-y-0 right-0 w-1/2 rounded-full lux-active-pill" />
+          </div>
+          <p className="text-[11px] font-medium text-[#98989d]">{label}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Reserved-space Skeleton Loaders to prevent layout shift (CLS) while fetching data. */
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-4 sm:space-y-6 animate-pulse">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div className="h-full flex flex-col gap-3 sm:gap-4 min-h-0 animate-pulse">
+      <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="lux-card rounded-[24px] p-4 sm:p-5 h-[96px] sm:h-[104px] flex items-center justify-between">
+          <div key={i} className="lux-card rounded-[24px] p-3.5 sm:p-5 h-[84px] sm:h-[104px] flex items-center justify-between">
             <div className="space-y-2.5 flex-1">
-              <div className="h-3 w-24 rounded-full bg-white/[0.08]" />
-              <div className="h-7 w-12 rounded-lg bg-white/[0.12]" />
+              <div className="h-3 w-20 rounded-full bg-white/[0.08]" />
+              <div className="h-6 w-10 rounded-lg bg-white/[0.12]" />
             </div>
-            <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-2xl bg-white/[0.08]" />
+            <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-2xl bg-white/[0.08]" />
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5">
-        <div className="lg:col-span-6 lux-card rounded-[24px] h-[330px] p-5 space-y-4">
-          <div className="h-4 w-44 rounded-full bg-white/[0.1]" />
-          <div className="space-y-3 pt-2">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-12 rounded-2xl bg-white/[0.05]" />
-            ))}
-          </div>
+      <div className="shrink-0 lux-card rounded-[24px] p-4 sm:p-5 space-y-3">
+        <div className="h-4 w-36 rounded-full bg-white/[0.1]" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-6">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="space-y-2">
+              <div className="h-3 w-28 rounded-full bg-white/[0.08]" />
+              <div className="h-2.5 w-full rounded-full bg-white/[0.06]" />
+            </div>
+          ))}
         </div>
-        <div className="lg:col-span-6 lux-card rounded-[24px] h-[330px] p-5 space-y-4">
-          <div className="h-4 w-36 rounded-full bg-white/[0.1]" />
-          <div className="space-y-4 pt-3">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="space-y-2">
-                <div className="h-3 w-28 rounded-full bg-white/[0.08]" />
-                <div className="h-2.5 w-full rounded-full bg-white/[0.06]" />
-              </div>
-            ))}
-          </div>
+      </div>
+      <div className="flex-1 min-h-[160px] lux-card rounded-[24px] p-5 space-y-3">
+        <div className="h-4 w-44 rounded-full bg-white/[0.1]" />
+        <div className="space-y-2.5 pt-1">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-12 rounded-2xl bg-white/[0.05]" />
+          ))}
         </div>
       </div>
     </div>
