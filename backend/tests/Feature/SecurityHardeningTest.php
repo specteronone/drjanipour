@@ -35,6 +35,7 @@ class SecurityHardeningTest extends TestCase
     {
         $this->getJson('/api/dashboard')->assertStatus(401);
         $this->getJson('/api/patients')->assertStatus(401);
+        $this->get('/api/patients')->assertStatus(401);
         $this->getJson('/api/users')->assertStatus(401);
     }
 
