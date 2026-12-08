@@ -114,6 +114,8 @@ export function PreOpCallTab({
   const [customHint, setCustomHint] = useState('');
   const [saving, setSaving] = useState(false);
   const debounceTimer = useRef<number | null>(null);
+  const editVersionRef = useRef(0);
+  const inFlightCountRef = useRef(0);
 
   useEffect(() => {
     return () => {
@@ -126,7 +128,8 @@ export function PreOpCallTab({
   const isAllComplete = items.length > 0 && items.every((i) => i.answer === true);
 
   const persistChecklist = useCallback(
-    async (nextItems: DynamicToggleItem[], changeDetail: string) => {
+    async (nextItems: DynamicToggleItem[], changeDetail: string, version: number) => {
+      inFlightCountRef.current += 1;
       setSaving(true);
       try {
         const byCode = new Map(nextItems.filter((i) => i.code).map((i) => [i.code!, i]));
@@ -168,41 +171,59 @@ export function PreOpCallTab({
           next_call_date: null,
           final_status: computedStatus,
         });
-        resetLocalDraft();
         await onRefresh();
+        // Reset local draft only AFTER server refresh settles and only if no newer edits occurred
+        if (editVersionRef.current === version) {
+          resetLocalDraft();
+        }
       } catch (err) {
         onNotify(err instanceof Error ? err.message : 'خطا در ذخیره خودکار چک‌لیست', 'err');
       } finally {
-        setSaving(false);
+        inFlightCountRef.current = Math.max(0, inFlightCountRef.current - 1);
+        if (inFlightCountRef.current === 0) {
+          setSaving(false);
+        }
       }
     },
     [currentUser.name, onNotify, onRefresh, patient.id, resetLocalDraft]
   );
 
-  const scheduleAutoSave = (nextItems: DynamicToggleItem[], changeDetail: string) => {
+  const scheduleAutoSave = (nextItems: DynamicToggleItem[], changeDetail: string, version: number) => {
     if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
     debounceTimer.current = window.setTimeout(() => {
-      void persistChecklist(nextItems, changeDetail);
-    }, 650);
+      void persistChecklist(nextItems, changeDetail, version);
+    }, 700);
   };
 
   const handleToggleAnswer = (item: DynamicToggleItem, answer: boolean) => {
+    if (item.answer === answer) return;
+    if (debounceTimer.current) {
+      window.clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+    const version = ++editVersionRef.current;
     const nextItems = items.map((x) => (x.id === item.id ? { ...x, answer } : x));
     updateItem(item.id, { answer });
     const detail = `گزینه «${item.title}» به «${answer ? 'بله' : 'خیر'}» تغییر یافت`;
-    void persistChecklist(nextItems, detail);
+    void persistChecklist(nextItems, detail, version);
   };
 
   const handleNoteChange = (item: DynamicToggleItem, notes: string) => {
+    const version = ++editVersionRef.current;
     const nextItems = items.map((x) => (x.id === item.id ? { ...x, notes } : x));
     updateItem(item.id, { notes });
     const detail = `توضیحات «${item.title}» ویرایش شد: ${notes || 'حذف شد'}`;
-    scheduleAutoSave(nextItems, detail);
+    scheduleAutoSave(nextItems, detail, version);
   };
 
   const handleAddCustom = () => {
     const trimmedTitle = customTitle.trim();
     if (!addCustomItem(trimmedTitle, customHint)) return;
+    if (debounceTimer.current) {
+      window.clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+    const version = ++editVersionRef.current;
     const nextCustom: DynamicToggleItem = {
       id: `custom-${Date.now()}`,
       title: trimmedTitle,
@@ -215,14 +236,19 @@ export function PreOpCallTab({
     setCustomTitle('');
     setCustomHint('');
     setShowCustomModal(false);
-    void persistChecklist(nextItems, `مورد اختصاصی «${trimmedTitle}» به چک‌لیست اضافه شد`);
+    void persistChecklist(nextItems, `مورد اختصاصی «${trimmedTitle}» به چک‌لیست اضافه شد`, version);
     onNotify('مورد جدید به چک‌لیست بیمار اضافه و ذخیره شد');
   };
 
   const handleRemoveCustom = (item: DynamicToggleItem) => {
+    if (debounceTimer.current) {
+      window.clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+    const version = ++editVersionRef.current;
     const nextItems = items.filter((x) => x.id !== item.id);
     removeCustomItem(item.id);
-    void persistChecklist(nextItems, `مورد اختصاصی «${item.title}» حذف شد`);
+    void persistChecklist(nextItems, `مورد اختصاصی «${item.title}» حذف شد`, version);
   };
 
   const historyList = patient.pre_op_call_checklists ?? [];
@@ -297,14 +323,14 @@ export function PreOpCallTab({
           {items.map((item, idx) => (
             <div
               key={item.id}
-              className="px-6 py-3.5 space-y-2.5 hover:bg-white/[0.03] transition-colors"
+              className="px-4 sm:px-6 py-3.5 space-y-2.5 hover:bg-white/[0.03] transition-colors"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[11px] font-bold text-[#64b5ff] shrink-0">
+              <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+                <div className="flex flex-1 items-start gap-2 min-w-0">
+                  <span className="text-[11px] font-bold text-[#64b5ff] shrink-0 pt-0.5">
                     {toPersianDigits(idx + 1)}.
                   </span>
-                  <span className="text-xs font-semibold text-[#f5f5f7]">{item.title}</span>
+                  <span className="text-xs font-semibold text-[#f5f5f7] leading-snug">{item.title}</span>
                   {item.is_custom && (
                     <span className="rounded-full bg-[#0a84ff]/15 border border-[#0a84ff]/35 px-2 py-0.5 text-[10px] font-semibold text-[#64b5ff] shrink-0">
                       اختصاصی

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { ClinicTemplate, ClinicTemplateType, DynamicToggleItem } from '../types/clinic';
 
 /**
@@ -66,11 +66,11 @@ export function useSyncedDynamicItems(
     setRemovedIds((prev) => ({ ...prev, [id]: true }));
   };
 
-  const resetLocalDraft = () => {
+  const resetLocalDraft = useCallback(() => {
     setEdits({});
     setCustomItems([]);
     setRemovedIds({});
-  };
+  }, []);
 
   return { items, updateItem, addCustomItem, removeCustomItem, resetLocalDraft };
 }

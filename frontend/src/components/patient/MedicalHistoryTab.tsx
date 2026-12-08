@@ -241,18 +241,18 @@ export function MedicalHistoryTab({
       <form onSubmit={saveHistory}>
         <div className="divide-y divide-white/[0.08]">
           {items.map((item) => (
-            <div key={item.id} className="px-6 py-4 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-xs font-bold text-[#f5f5f7]">{item.title}</span>
+            <div key={item.id} className="px-4 sm:px-6 py-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+                <div className="flex flex-1 items-center gap-2 min-w-0">
+                  <span className="text-xs font-bold text-[#f5f5f7] leading-snug">{item.title}</span>
                   {item.is_custom && (
-                    <span className="rounded-full bg-[#0a84ff]/15 border border-[#0a84ff]/25 px-2 py-0.5 text-[10px] font-semibold text-[#64b5ff]">
+                    <span className="rounded-full bg-[#0a84ff]/15 border border-[#0a84ff]/25 px-2 py-0.5 text-[10px] font-semibold text-[#64b5ff] shrink-0">
                       اختصاصی پرونده
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <YesNoToggle
                     positiveTone="alert"
                     value={item.answer}
