@@ -21,6 +21,11 @@ import type {
 } from '../../types/clinic';
 import { GlassCard, LuxurySelect } from '../IosUI';
 
+function isSafeHref(url?: string | null): boolean {
+  if (!url) return false;
+  return /^(https?:\/\/|\/(api|storage)\/)/i.test(url.trim());
+}
+
 function isImageUrl(url?: string | null): boolean {
   if (!url) return false;
   return /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url) || url.startsWith('data:image/');
@@ -252,7 +257,7 @@ export function DocumentsTab({
                     <span className="text-[#98989d]">{formatPersianDate(item.recorded_at)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {item.url && (
+                    {isSafeHref(item.url) && (
                       <a
                         href={item.url}
                         target="_blank"
@@ -346,16 +351,18 @@ export function DocumentsTab({
                           </p>
                         )}
                       </div>
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        download={zipFile ? item.name || true : undefined}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] border border-white/15 px-3 py-1 text-[11px] font-semibold text-[#64b5ff] hover:bg-[#0a84ff]/15"
-                      >
-                        {zipFile ? <Download className="h-3 w-3" /> : <ExternalLink className="h-3 w-3" />}
-                        <span>{zipFile ? 'دانلود ZIP' : 'مشاهده PDF'}</span>
-                      </a>
+                      {isSafeHref(item.url) && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          download={zipFile ? item.name || true : undefined}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.05] border border-white/15 px-3 py-1 text-[11px] font-semibold text-[#64b5ff] hover:bg-[#0a84ff]/15"
+                        >
+                          {zipFile ? <Download className="h-3 w-3" /> : <ExternalLink className="h-3 w-3" />}
+                          <span>{zipFile ? 'دانلود ZIP' : 'مشاهده PDF'}</span>
+                        </a>
+                      )}
                     </div>
                   )}
 
@@ -423,7 +430,7 @@ export function DocumentsTab({
                       <span className="text-[#98989d]">{formatPersianDate(item.recorded_at)}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      {item.url &&
+                      {isSafeHref(item.url) &&
                         (isImageUrl(item.url) ? (
                           <button
                             type="button"
@@ -497,7 +504,7 @@ export function DocumentsTab({
                   {item.notes && <p className="text-[11px] text-[#98989d] mt-0.5">{item.notes}</p>}
                 </div>
                 <div className="flex items-center gap-2">
-                  {item.url &&
+                  {isSafeHref(item.url) &&
                     (isImageUrl(item.url) ? (
                       <button
                         type="button"
@@ -576,9 +583,9 @@ export function DocumentsTab({
                     value={form.ct_scan_url ?? ''}
                     onChange={(e) => setForm({ ...form, ct_scan_url: e.target.value })}
                   />
-                  {form.ct_scan_url && (
+                  {isSafeHref(form.ct_scan_url) && (
                     <a
-                      href={form.ct_scan_url}
+                      href={form.ct_scan_url!}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex shrink-0 items-center justify-center rounded-2xl lux-active-pill px-3.5"
@@ -662,9 +669,9 @@ export function DocumentsTab({
                     value={form.lab_url ?? ''}
                     onChange={(e) => setForm({ ...form, lab_url: e.target.value })}
                   />
-                  {form.lab_url && (
+                  {isSafeHref(form.lab_url) && (
                     <a
-                      href={form.lab_url}
+                      href={form.lab_url!}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex shrink-0 items-center justify-center rounded-2xl lux-active-pill px-3.5"

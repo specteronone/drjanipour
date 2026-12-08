@@ -69,9 +69,16 @@ function PatientRouteWrapper({
   );
 }
 
+const CLINIC_CACHE_KEYS = [
+  'clinic_cached_user',
+  'clinic_cached_dashboard',
+  'clinic_cached_patients',
+  'clinic_cached_templates',
+] as const;
+
 function readCachedJson<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = sessionStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : null;
   } catch {
     return null;
@@ -80,7 +87,7 @@ function readCachedJson<T>(key: string): T | null {
 
 function writeCachedJson(key: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    sessionStorage.setItem(key, JSON.stringify(value));
   } catch {
     // ignore quota errors
   }
@@ -88,13 +95,22 @@ function writeCachedJson(key: string, value: unknown) {
 
 function clearClinicBootCache() {
   try {
-    localStorage.removeItem('clinic_cached_user');
-    localStorage.removeItem('clinic_cached_dashboard');
-    localStorage.removeItem('clinic_cached_patients');
-    localStorage.removeItem('clinic_cached_templates');
+    for (const k of CLINIC_CACHE_KEYS) {
+      sessionStorage.removeItem(k);
+      localStorage.removeItem(k);
+    }
   } catch {
     // ignore
   }
+}
+
+// Scrub any legacy cached patient PII previously written to localStorage
+try {
+  for (const k of CLINIC_CACHE_KEYS) {
+    localStorage.removeItem(k);
+  }
+} catch {
+  // ignore
 }
 
 export function App() {

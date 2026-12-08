@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use App\Models\PatientConsultation;
+use App\Models\PatientDocument;
 use App\Models\PatientEducation;
 use App\Models\PreOpCallChecklist;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PatientClinicalController extends Controller
 {
@@ -159,6 +161,11 @@ class PatientClinicalController extends Controller
         return response()->json(['medical_history' => $history]);
     }
 
+    private function safeUrlRules(): array
+    {
+        return ['nullable', 'string', 'max:1000', 'regex:/^(https?:\/\/|\/(storage|api)\/)/i'];
+    }
+
     public function updateDocuments(Request $request, Patient $patient): JsonResponse
     {
         $validated = $request->validate([
@@ -166,20 +173,20 @@ class PatientClinicalController extends Controller
             'ct_scan_type' => ['nullable', 'string', 'max:255'],
             'ct_scan_date' => ['nullable', 'date'],
             'ct_scan_count' => ['nullable', 'integer', 'min:1', 'max:20'],
-            'ct_scan_url' => ['nullable', 'string', 'max:1000'],
+            'ct_scan_url' => $this->safeUrlRules(),
             'ct_scan_link_verified' => ['boolean'],
             'ct_scan_history' => ['nullable', 'array'],
             'studio_photo_done' => ['boolean'],
             'studio_photo_date' => ['nullable', 'date'],
             'studio_photo_received_directly' => ['boolean'],
             'studio_photo_received_date' => ['nullable', 'date'],
-            'studio_photo_url' => ['nullable', 'string', 'max:1000'],
+            'studio_photo_url' => $this->safeUrlRules(),
             'studio_photos' => ['nullable', 'array'],
             'lab_done' => ['boolean'],
             'lab_date' => ['nullable', 'date'],
             'lab_items' => ['nullable', 'string'],
             'lab_status' => ['sometimes', Rule::in(['pending', 'normal', 'abnormal', 'needs_doctor_review'])],
-            'lab_url' => ['nullable', 'string', 'max:1000'],
+            'lab_url' => $this->safeUrlRules(),
             'lab_history' => ['nullable', 'array'],
             'custom_documents' => ['nullable', 'array'],
         ]);
@@ -189,7 +196,7 @@ class PatientClinicalController extends Controller
             $validated
         );
 
-        return response()->json(['documents' => $documents]);
+        return response()->json(['documents' => $documents->fresh()->toSignedArray()]);
     }
 
     public function uploadDocumentFile(Request $request, Patient $patient): JsonResponse
@@ -202,15 +209,15 @@ class PatientClinicalController extends Controller
         $uploadedFile = $request->file('file');
         $originalName = $uploadedFile->getClientOriginalName();
         $mimeType = $uploadedFile->getClientMimeType();
-        $path = $uploadedFile->store("patient-docs/{$patient->id}", 'public');
-        $url = "/storage/{$path}";
+        $path = $uploadedFile->store("patient-docs/{$patient->id}", 'local');
+        $signedUrl = PatientDocument::signUrl($path, $patient->id);
 
         if ($validated['type'] === 'custom') {
             $documents = $patient->documents()->firstOrCreate(['patient_id' => $patient->id]);
 
             return response()->json([
-                'documents' => $documents,
-                'url' => $url,
+                'documents' => $documents->fresh()->toSignedArray(),
+                'url' => $signedUrl,
                 'name' => $originalName,
                 'mime_type' => $mimeType,
             ]);
@@ -221,14 +228,14 @@ class PatientClinicalController extends Controller
 
         $updateData = [
             $columnPath => $path,
-            $columnUrl => $url,
+            $columnUrl => $path,
         ];
 
         if ($validated['type'] === 'studio_photo') {
             $existing = $patient->documents?->studio_photos ?? [];
             array_unshift($existing, [
                 'id' => uniqid('sp_', true),
-                'url' => $url,
+                'url' => $path,
                 'name' => $originalName,
                 'mime_type' => $mimeType,
                 'uploaded_at' => now()->toDateString(),
@@ -243,10 +250,33 @@ class PatientClinicalController extends Controller
         );
 
         return response()->json([
-            'documents' => $documents,
-            'url' => $url,
+            'documents' => $documents->fresh()->toSignedArray(),
+            'url' => $signedUrl,
             'name' => $originalName,
             'mime_type' => $mimeType,
+        ]);
+    }
+
+    public function serveDocumentFile(Patient $patient, string $filename): BinaryFileResponse
+    {
+        if (basename($filename) !== $filename || ! preg_match('/^[A-Za-z0-9._-]+$/', $filename)) {
+            abort(404);
+        }
+
+        $relativePath = "patient-docs/{$patient->id}/{$filename}";
+
+        if (Storage::disk('local')->exists($relativePath)) {
+            $fullPath = Storage::disk('local')->path($relativePath);
+        } elseif (Storage::disk('public')->exists($relativePath)) {
+            // Backward-compatible fallback for files uploaded prior to private disk migration
+            $fullPath = Storage::disk('public')->path($relativePath);
+        } else {
+            abort(404);
+        }
+
+        return response()->file($fullPath, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=3600',
         ]);
     }
 

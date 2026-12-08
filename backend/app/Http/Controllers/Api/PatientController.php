@@ -157,7 +157,12 @@ class PatientController extends Controller
             'tasks.assignee:id,name',
         ]);
 
-        return response()->json(['patient' => $patient]);
+        $payload = $patient->toArray();
+        if ($patient->documents) {
+            $payload['documents'] = $patient->documents->toSignedArray();
+        }
+
+        return response()->json(['patient' => $payload]);
     }
 
     public function update(Request $request, Patient $patient): JsonResponse

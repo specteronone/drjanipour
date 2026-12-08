@@ -29,6 +29,36 @@ class UserController extends Controller
         return response()->json(['users' => $users]);
     }
 
+    private function buildUserAttributes(array $validated, ClinicRole $clinicRole): array
+    {
+        if (! empty($validated['first_name'])) {
+            $firstName = trim($validated['first_name']);
+            $lastName = trim((string) ($validated['last_name'] ?? ''));
+        } else {
+            $parts = preg_split('/\s+/u', trim((string) ($validated['name'] ?? '')), 2);
+            $firstName = $parts[0] ?? '';
+            $lastName = $parts[1] ?? '';
+        }
+
+        $phone = isset($validated['phone']) && trim($validated['phone']) !== ''
+            ? trim($validated['phone'])
+            : null;
+        $title = isset($validated['title']) && trim($validated['title']) !== ''
+            ? trim($validated['title'])
+            : null;
+
+        return [
+            'name' => trim($firstName . ' ' . $lastName),
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'username' => strtolower(trim($validated['username'])),
+            'phone' => $phone,
+            'role' => $clinicRole->slug === 'doctor' ? 'doctor' : 'staff',
+            'role_id' => $clinicRole->id,
+            'title' => $title,
+        ];
+    }
+
     public function store(Request $request): JsonResponse
     {
         $this->ensureDoctor($request);
@@ -39,7 +69,7 @@ class UserController extends Controller
             'name' => ['required_without:first_name', 'nullable', 'string', 'max:160'],
             'username' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/', 'unique:users,username'],
             'phone' => ['nullable', 'string', 'max:24'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string', 'min:8'],
             'role_id' => ['required_without:role', 'nullable', 'integer', 'exists:clinic_roles,id'],
             'role' => ['required_without:role_id', 'nullable', Rule::in(['doctor', 'staff'])],
             'title' => ['nullable', 'string', 'max:120'],
@@ -49,34 +79,17 @@ class UserController extends Controller
             ? ClinicRole::findOrFail($validated['role_id'])
             : ClinicRole::where('slug', $validated['role'] ?? 'staff')->firstOrFail();
 
-        $username = strtolower(trim($validated['username']));
-        $email = $username . '@drjanipour.local';
+        $attributes = $this->buildUserAttributes($validated, $clinicRole);
+        $email = $attributes['username'] . '@drjanipour.local';
         $suffix = 1;
         while (User::where('email', $email)->exists()) {
-            $email = $username . '_' . $suffix++ . '@drjanipour.local';
+            $email = $attributes['username'] . '_' . $suffix++ . '@drjanipour.local';
         }
-
-        if (! empty($validated['first_name'])) {
-            $firstName = trim($validated['first_name']);
-            $lastName = trim((string) ($validated['last_name'] ?? ''));
-        } else {
-            $parts = preg_split('/\s+/u', trim((string) $validated['name']), 2);
-            $firstName = $parts[0] ?? '';
-            $lastName = $parts[1] ?? '';
-        }
-        $phone = isset($validated['phone']) && trim($validated['phone']) !== '' ? trim($validated['phone']) : null;
 
         $user = User::create([
-            'name' => trim($firstName . ' ' . $lastName),
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'username' => $username,
-            'phone' => $phone,
+            ...$attributes,
             'email' => $email,
             'password' => Hash::make($validated['password']),
-            'role' => $clinicRole->slug === 'doctor' ? 'doctor' : 'staff',
-            'role_id' => $clinicRole->id,
-            'title' => isset($validated['title']) && trim($validated['title']) !== '' ? trim($validated['title']) : null,
         ]);
 
         return response()->json([
@@ -101,7 +114,7 @@ class UserController extends Controller
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
             'phone' => ['nullable', 'string', 'max:24'],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => ['nullable', 'string', 'min:8'],
             'role_id' => ['required_without:role', 'nullable', 'integer', 'exists:clinic_roles,id'],
             'role' => ['required_without:role_id', 'nullable', Rule::in(['doctor', 'staff'])],
             'title' => ['nullable', 'string', 'max:120'],
@@ -111,34 +124,20 @@ class UserController extends Controller
             ? ClinicRole::findOrFail($validated['role_id'])
             : ClinicRole::where('slug', $validated['role'] ?? 'staff')->firstOrFail();
 
-        if (! empty($validated['first_name'])) {
-            $firstName = trim($validated['first_name']);
-            $lastName = trim((string) ($validated['last_name'] ?? ''));
-        } else {
-            $parts = preg_split('/\s+/u', trim((string) $validated['name']), 2);
-            $firstName = $parts[0] ?? '';
-            $lastName = $parts[1] ?? '';
-        }
-        $phone = isset($validated['phone']) && trim($validated['phone']) !== '' ? trim($validated['phone']) : null;
+        $payload = $this->buildUserAttributes($validated, $clinicRole);
+        $passwordChanged = ! empty($validated['password']);
+        $roleChanged = (int) $user->role_id !== (int) $payload['role_id'] || $user->role !== $payload['role'];
 
-        $payload = [
-            'name' => trim($firstName . ' ' . $lastName),
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'username' => strtolower(trim($validated['username'])),
-            'phone' => $phone,
-            'role' => $clinicRole->slug === 'doctor' ? 'doctor' : 'staff',
-            'role_id' => $clinicRole->id,
-            'title' => isset($validated['title']) && trim($validated['title']) !== ''
-                ? trim($validated['title'])
-                : null,
-        ];
-
-        if (! empty($validated['password'])) {
+        if ($passwordChanged) {
             $payload['password'] = Hash::make($validated['password']);
         }
 
         $user->update($payload);
+
+        // Revoke active sessions if password or privilege role changed
+        if ($passwordChanged || $roleChanged) {
+            $user->tokens()->delete();
+        }
 
         return response()->json([
             'user' => $user->fresh()->toApiArray(),
@@ -154,6 +153,7 @@ class UserController extends Controller
             return response()->json(['message' => 'امکان حذف حساب کاربری فعلی خودتان وجود ندارد.'], 422);
         }
 
+        $user->tokens()->delete();
         $user->delete();
 
         return response()->json(['message' => 'کاربر با موفقیت حذف شد.']);

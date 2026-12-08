@@ -84,6 +84,12 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        // Revoke all other active sessions/tokens on password change
+        $currentTokenId = $user->currentAccessToken()?->id;
+        $user->tokens()
+            ->when($currentTokenId, fn ($q) => $q->where('id', '!=', $currentTokenId))
+            ->delete();
+
         return response()->json(['message' => 'رمز عبور با موفقیت تغییر یافت.']);
     }
 

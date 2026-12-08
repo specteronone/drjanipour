@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\URL;
 
 class PatientDocument extends Model
 {
@@ -56,5 +57,62 @@ class PatientDocument extends Model
     public function patient(): BelongsTo
     {
         return $this->belongsTo(Patient::class);
+    }
+
+    /**
+     * Sign internal patient document storage paths or re-sign existing API file URLs.
+     */
+    public static function signUrl(?string $url, int $patientId): ?string
+    {
+        if (! is_string($url) || $url === '') {
+            return $url;
+        }
+
+        if (
+            preg_match('/^(?:\/storage\/)?patient-docs\/(\d+)\/([A-Za-z0-9._-]+)$/', $url, $m) ||
+            preg_match('/^\/api\/patients\/(\d+)\/documents\/files\/([A-Za-z0-9._-]+)(?:\?.*)?$/', $url, $m)
+        ) {
+            if ((int) $m[1] !== $patientId) {
+                return null;
+            }
+
+            return URL::temporarySignedRoute(
+                'patient.document.file',
+                now()->addHours(4),
+                ['patient' => $patientId, 'filename' => $m[2]],
+                absolute: false
+            );
+        }
+
+        return $url;
+    }
+
+    /**
+     * Return API representation with fresh temporary signed URLs on all stored documents.
+     */
+    public function toSignedArray(): array
+    {
+        $data = $this->toArray();
+        $pid = (int) $this->patient_id;
+
+        foreach (['ct_scan_url', 'studio_photo_url', 'lab_url'] as $field) {
+            if (! empty($data[$field]) && is_string($data[$field])) {
+                $data[$field] = self::signUrl($data[$field], $pid);
+            }
+        }
+
+        foreach (['studio_photos', 'ct_scan_history', 'lab_history', 'custom_documents'] as $listField) {
+            if (! empty($data[$listField]) && is_array($data[$listField])) {
+                $data[$listField] = array_map(function ($item) use ($pid) {
+                    if (is_array($item) && ! empty($item['url']) && is_string($item['url'])) {
+                        $item['url'] = self::signUrl($item['url'], $pid);
+                    }
+
+                    return $item;
+                }, $data[$listField]);
+            }
+        }
+
+        return $data;
     }
 }
