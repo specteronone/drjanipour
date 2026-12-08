@@ -1,5 +1,6 @@
 DirectoryIndex index.php
 AddType application/manifest+json .webmanifest
+ErrorDocument 403 "Forbidden"
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
