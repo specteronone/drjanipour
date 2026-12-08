@@ -444,7 +444,7 @@ export function App() {
   );
 
   return (
-    <div className="h-[100dvh] overflow-hidden flex flex-col lg:flex-row">
+    <div className="fixed inset-0 lg:static lg:h-[100dvh] overflow-hidden flex flex-col lg:flex-row">
       {/* Desktop Right-Hand RTL Apple Liquid Glass Sidebar */}
       <aside className="no-print hidden lg:block lg:w-72 lg:shrink-0 h-full p-4">
         {sidebarContent}
@@ -489,7 +489,7 @@ export function App() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-2.5 pb-1 lg:py-6">
+      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-2.5 pb-2 lg:py-6">
         <div
           className={`mx-auto max-w-6xl flex flex-col ${
             isViewportAnchoredRoute ? 'h-full' : ''
@@ -689,8 +689,8 @@ export function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Floating Liquid Glass Tab Bar Capsule (flex-anchored above iPhone Home Indicator) */}
-      <nav className="no-print lg:hidden shrink-0 z-40 mx-3 mt-2 mb-[max(0.5rem,calc(env(safe-area-inset-bottom)-20px))] lg-mobile-tabbar rounded-full p-1.5 flex items-center justify-around gap-1">
+      {/* Mobile Bottom Docked Liquid Glass Tab Bar (extends cleanly into iPhone Home Indicator safe-area) */}
+      <nav className="no-print lg:hidden shrink-0 z-40 w-full lg-mobile-tabbar !rounded-t-[26px] !rounded-b-none !border-x-0 !border-b-0 px-2 pt-1.5 pb-[max(0.5rem,calc(env(safe-area-inset-bottom)-8px))] flex items-center justify-around gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(item.path);
