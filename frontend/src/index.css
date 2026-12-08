@@ -1075,3 +1075,144 @@ body {
 .lg-shimmer-bar {
   animation: lgShimmerSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+/* ==========================================================================
+   iOS 26 Draggable Liquid Glass Tab Bar & Optical Lens Bubble
+   ========================================================================== */
+
+.lg-glass-track {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 34, 46, 0.64) 0%,
+    rgba(22, 24, 34, 0.72) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 16px 38px -12px rgba(0, 0, 0, 0.56),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme="light"] .lg-glass-track {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(248, 244, 236, 0.68) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 14px 36px -12px rgba(15, 23, 42, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+}
+
+.lg-glass-bubble {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 10;
+  height: calc(100% - 2px);
+  border-radius: 9999px;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform, width;
+  background: radial-gradient(
+    circle at var(--lg-light-x, 50%) 18%,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.08) 55%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(10px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter: blur(10px) saturate(165%) brightness(1.06);
+  box-shadow:
+    0 6px 18px -6px rgba(0, 0, 0, 0.48),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.14);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.lg-glass-bubble-active {
+  box-shadow:
+    0 10px 26px -6px rgba(0, 0, 0, 0.56),
+    0 0 18px -4px color-mix(in srgb, var(--apple-blue) 28%, transparent),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.62),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.2);
+}
+
+:root[data-theme="light"] .lg-glass-bubble {
+  background: radial-gradient(
+    circle at var(--lg-light-x, 50%) 18%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.34) 58%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  box-shadow:
+    0 6px 18px -6px rgba(15, 23, 42, 0.14),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 1.5px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="light"] .lg-glass-bubble-active {
+  box-shadow:
+    0 10px 24px -6px rgba(15, 23, 42, 0.18),
+    0 0 16px -4px color-mix(in srgb, var(--apple-blue) 24%, transparent),
+    inset 0 1.5px 2px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.lg-glass-bubble-specular {
+  position: absolute;
+  inset: 1px 10% auto;
+  height: 40%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at var(--lg-light-x, 50%) 0%,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  opacity: 0.7;
+}
+
+.lg-glass-bubble-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  mask: linear-gradient(#fff 0 0);
+}
+
+:root[data-theme="light"] .lg-glass-bubble-rim {
+  border-color: rgba(255, 255, 255, 0.88);
+}
+
+.lg-glass-tab {
+  color: #98989d;
+}
+
+.lg-glass-tab:hover {
+  color: #f5f5f7;
+}
+
+:root[data-theme="light"] .lg-glass-tab {
+  color: #6c6c70;
+}
+
+:root[data-theme="light"] .lg-glass-tab:hover {
+  color: #1c1c1e;
+}
+
+.lg-glass-tab-active,
+.lg-glass-tab-active:hover,
+:root[data-theme="light"] .lg-glass-tab-active,
+:root[data-theme="light"] .lg-glass-tab-active:hover {
+  color: var(--apple-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-glass-bubble,
+  .lg-glass-track button {
+    transition: none !important;
+  }
+}

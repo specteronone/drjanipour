@@ -23,6 +23,7 @@ import {
 import { LoginView } from './components/LoginView';
 import { NewPatientModal } from './components/NewPatientModal';
 import { PatientsDirectoryView } from './components/PatientsDirectoryView';
+import { LiquidGlassTabBar } from './components/liquid-glass/LiquidGlassTabBar';
 import { clinicApi, getStoredToken, setStoredToken } from './lib/api';
 import { toEnglishDigits } from './lib/jalali';
 import {
@@ -40,6 +41,11 @@ const PatientDetailView = lazy(() =>
 );
 const SettingsView = lazy(() =>
   import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const LiquidGlassDemoView = lazy(() =>
+  import('./components/liquid-glass/LiquidGlassDemoView').then((m) => ({
+    default: m.LiquidGlassDemoView,
+  }))
 );
 
 function PatientRouteWrapper({
@@ -314,6 +320,14 @@ export function App() {
     setTemplates([]);
     navigate('/dashboard', { replace: true });
   };
+
+  if (location.pathname === '/liquid-glass-demo') {
+    return (
+      <Suspense fallback={<BrandSplashLoader label="در حال بارگذاری دمو..." />}>
+        <LiquidGlassDemoView />
+      </Suspense>
+    );
+  }
 
   if (authChecking || !bootSettled) {
     return <BrandSplashLoader />;
@@ -721,28 +735,23 @@ export function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Floating Liquid Glass Tab Bar Capsule (compact 54px pill seated at bottom-4 above iPhone Home Indicator) */}
-      <nav className="no-print lg:hidden fixed bottom-4 inset-x-3 z-40 lg-mobile-tabbar rounded-full p-1 flex items-center justify-around gap-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = isRouteActive(item.path);
-          return (
-            <button
-              key={item.path}
-              type="button"
-              onClick={() => navigateFromSidebar(item.path)}
-              className={`flex flex-1 flex-col items-center justify-center gap-0.5 min-h-[44px] rounded-full px-2 py-1 text-[10px] font-bold transition-all duration-200 cursor-pointer ${
-                active
-                  ? 'lg-mobile-tab-active -my-0.5 min-h-[48px]'
-                  : 'text-[#98989d] hover:text-[#f5f5f7]'
-              }`}
-            >
-              <Icon className="h-4.5 w-4.5" />
-              <span>{item.shortLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* Mobile Bottom Draggable Liquid Glass Tab Bar (iOS 26–inspired refractive lens bubble) */}
+      <LiquidGlassTabBar
+        items={navItems.map((item) => ({
+          id: item.path,
+          label: item.shortLabel,
+          ariaLabel: item.label,
+          icon: item.icon,
+        }))}
+        activeId={
+          navItems.find((item) => isRouteActive(item.path))?.path ??
+          navItems[0]?.path ??
+          '/dashboard'
+        }
+        onSelect={(path) => navigateFromSidebar(path)}
+        ariaLabel="ناوبری پایین"
+        className="no-print lg:hidden fixed bottom-4 inset-x-3 z-40"
+      />
 
       {showNewModal && (
         <NewPatientModal
