@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drjanipour-pwa-v8';
+const CACHE_NAME = 'drjanipour-pwa-v9';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

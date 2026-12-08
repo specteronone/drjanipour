@@ -505,7 +505,7 @@ export function App() {
       </header>
 
       {/* Main Content Workspace (spans to full viewport height beneath floating capsule, Digikala-style) */}
-      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-2.5 pb-[calc(4.35rem+max(0.5rem,calc(env(safe-area-inset-bottom)-18px)))] lg:py-6">
+      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-2.5 pb-[82px] lg:py-6">
         <div
           className={`mx-auto max-w-6xl flex flex-col ${
             isViewportAnchoredRoute ? 'h-full' : ''
@@ -705,8 +705,8 @@ export function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Floating Liquid Glass Tab Bar Capsule (compact 56px pill seated just above iPhone Home Indicator) */}
-      <nav className="no-print lg:hidden fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-18px))] inset-x-3 z-40 lg-mobile-tabbar rounded-full p-1 flex items-center justify-around gap-1">
+      {/* Mobile Bottom Floating Liquid Glass Tab Bar Capsule (compact 54px pill seated at bottom-4 above iPhone Home Indicator) */}
+      <nav className="no-print lg:hidden fixed bottom-4 inset-x-3 z-40 lg-mobile-tabbar rounded-full p-1 flex items-center justify-around gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(item.path);
