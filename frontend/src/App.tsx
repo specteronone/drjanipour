@@ -105,7 +105,23 @@ export function App() {
   const [authChecking, setAuthChecking] = useState(() =>
     hasStoredToken ? !readCachedJson<User>('clinic_cached_user') : false
   );
+  const [bootSettled, setBootSettled] = useState(() =>
+    Boolean(hasStoredToken && readCachedJson<User>('clinic_cached_user'))
+  );
   const [dataLoading, setDataLoading] = useState(false);
+
+  useEffect(() => {
+    if (bootSettled) return;
+    let cancelled = false;
+    const minTimer = new Promise((r) => window.setTimeout(r, 420));
+    const fontsReady = document.fonts?.ready?.catch(() => {}) ?? Promise.resolve();
+    Promise.all([minTimer, fontsReady]).then(() => {
+      if (!cancelled) setBootSettled(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bootSettled]);
 
   const [showNewModal, setShowNewModal] = useState(false);
 
@@ -283,7 +299,7 @@ export function App() {
     navigate('/dashboard', { replace: true });
   };
 
-  if (authChecking) {
+  if (authChecking || !bootSettled) {
     return <BrandSplashLoader />;
   }
 
@@ -488,8 +504,8 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-2.5 pb-2 lg:py-6">
+      {/* Main Content Workspace (spans to full viewport height beneath floating capsule, Digikala-style) */}
+      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 pt-2.5 pb-[calc(4.35rem+max(0.5rem,calc(env(safe-area-inset-bottom)-18px)))] lg:py-6">
         <div
           className={`mx-auto max-w-6xl flex flex-col ${
             isViewportAnchoredRoute ? 'h-full' : ''
@@ -689,8 +705,8 @@ export function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Docked Liquid Glass Tab Bar (extends cleanly into iPhone Home Indicator safe-area) */}
-      <nav className="no-print lg:hidden shrink-0 z-40 w-full lg-mobile-tabbar !rounded-t-[26px] !rounded-b-none !border-x-0 !border-b-0 px-2 pt-1.5 pb-[max(0.5rem,calc(env(safe-area-inset-bottom)-8px))] flex items-center justify-around gap-1">
+      {/* Mobile Bottom Floating Liquid Glass Tab Bar Capsule (compact 56px pill seated just above iPhone Home Indicator) */}
+      <nav className="no-print lg:hidden fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom)-18px))] inset-x-3 z-40 lg-mobile-tabbar rounded-full p-1 flex items-center justify-around gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(item.path);
@@ -699,9 +715,9 @@ export function App() {
               key={item.path}
               type="button"
               onClick={() => navigateFromSidebar(item.path)}
-              className={`flex flex-1 flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-full px-2 py-1 text-[10px] font-bold transition-all duration-200 cursor-pointer ${
+              className={`flex flex-1 flex-col items-center justify-center gap-0.5 min-h-[44px] rounded-full px-2 py-1 text-[10px] font-bold transition-all duration-200 cursor-pointer ${
                 active
-                  ? 'lg-mobile-tab-active -my-0.5 min-h-[52px]'
+                  ? 'lg-mobile-tab-active -my-0.5 min-h-[48px]'
                   : 'text-[#98989d] hover:text-[#f5f5f7]'
               }`}
             >

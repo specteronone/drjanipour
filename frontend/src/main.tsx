@@ -11,7 +11,7 @@ import App from './App.tsx'
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const registerSw = () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {})
   }
   if (document.readyState === 'complete') {
     registerSw()
